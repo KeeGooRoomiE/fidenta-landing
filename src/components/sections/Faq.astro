@@ -65,12 +65,12 @@ const extraQuestions = [
               <span>{question}</span>
               <span class="faq-plus text-gold-plate text-plat-dense" aria-hidden="true">+</span>
             </summary>
-            <p class="mx-5 border-t border-cream/20 pb-5 pt-3 font-accent text-sm leading-snug text-copy">{answer.replace(/\.$/, "")}</p>
+            <p class="mx-5 border-t border-cream/20 pb-5 pt-3 font-accent text-sm leading-snug text-card-copy">{answer.replace(/\.$/, "")}</p>
           </details>
         ))}
       </div>
 
-      <button type="button" class="faq-more plat-action plat-outline" data-faq-more aria-expanded="false">Показать ещё вопросы</button>
+      <button type="button" class="faq-more plat-action" data-faq-more aria-expanded="false"><span class="text-gold-plate">Показать ещё вопросы</span></button>
     </div>
 
 
@@ -119,12 +119,13 @@ const extraQuestions = [
   const faq = document.querySelector<HTMLElement>('#faq');
   if (faq) {
     const more = faq.querySelector<HTMLButtonElement>('[data-faq-more]')!;
+    const moreLabel = more.querySelector('span')!;
     const extras = faq.querySelectorAll<HTMLDetailsElement>('[data-faq-extra]');
     more.addEventListener('click', () => {
       const expanded = more.getAttribute('aria-expanded') === 'true';
       extras.forEach(item => { item.hidden = expanded; if (expanded) item.open = false; });
       more.setAttribute('aria-expanded', String(!expanded));
-      more.textContent = expanded ? 'Показать ещё вопросы' : 'Скрыть дополнительные вопросы';
+      moreLabel.textContent = expanded ? 'Показать ещё вопросы' : 'Скрыть дополнительные вопросы';
     });
   }
 </script>

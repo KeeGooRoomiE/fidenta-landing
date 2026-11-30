@@ -58,8 +58,8 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
       {!projectHref && <div class="object-facts border-t border-cream/20 pt-3">
         <dl class:list={['fact-strip', extraFacts.length > 0 && 'fact-strip--scroll']} tabindex="0" aria-label={`Показатели: ${title}`}>
           {[...factLabels.map((label, index) => ({ label, value: facts[index] })), ...extraFacts].map(({ label, value }) => (
-            <div><dt class="text-[11px] leading-tight text-copy">{label}</dt>
-              <dd class="mt-1 text-base leading-tight text-copy">{value}</dd></div>
+            <div><dt class="text-[11px] leading-tight text-card-copy">{label}</dt>
+              <dd class="mt-1 text-base leading-tight text-card-copy">{value}</dd></div>
           ))}
         </dl>
       </div>}

@@ -29,13 +29,15 @@ export function initInvestmentPuzzle(root: HTMLElement) {
   // Сначала сцена закрепляется. Затем восемь долей входят по очереди.
   // Отдельный финальный отрезок убирает стыки масок и показывает оригинал.
   const leadIn = 0.3;
-  const slot = 1;
+  const slot = 1.25;
   const flightTime = 0.54;
-  const labelHold = 0.22;
+  const labelHold = 0.48;
   const revealTime = 0.20;
   const finishTime = 0.65;
   const finishStarts = leadIn + (pieces.length - 1) * slot + flightTime + labelHold + revealTime;
   const duration = finishStarts + finishTime;
+  const scrollDistanceMultiplier = 1.32;
+  const minimumScrollPlayback = 9_000;
   const replayDuration = 10_000;
   const ease = (p: number) => 1 - (1 - clamp(p)) ** 3;
   const sums = [0];
@@ -48,6 +50,7 @@ export function initInvestmentPuzzle(root: HTMLElement) {
   let progressStart = 0;
   let portfolioScale = 0;
   let furthestProgress = 0;
+  let scrollFrameTime = 0;
   let released = false;
   let furthestScroll = scrollY;
   let lastCount = -1;
@@ -98,7 +101,7 @@ export function initInvestmentPuzzle(root: HTMLElement) {
     updateCounter(landed);
   }
 
-  function update() {
+  function update(now = performance.now()) {
     frame = 0;
     if (released) {
       const viewportHeight = viewport.getBoundingClientRect().height || innerHeight;
@@ -110,16 +113,36 @@ export function initInvestmentPuzzle(root: HTMLElement) {
       return;
     }
     if (travel === 0 || replayFrame) return;
-    furthestScroll = Math.max(furthestScroll, scrollY);
     const movingBack = furthestScroll - scrollY >= 24;
-    const offset = progressStart - progressAnchor.getBoundingClientRect().top;
-    if (offset >= travel || (movingBack && furthestProgress > 0)) {
+    let offset = progressStart - progressAnchor.getBoundingClientRect().top;
+    const demoPinned = root.hasAttribute('data-puzzle-demo-motion');
+    const pinned = demoPinned || root.hasAttribute('data-puzzle-motion');
+    const stage = demoPinned ? demo : pin;
+    const passedStage = stage.getBoundingClientRect().bottom <= (header?.getBoundingClientRect().bottom ?? 0);
+    if ((movingBack && furthestProgress > 0) || (offset >= travel && passedStage && (!pinned || furthestProgress === 0))) {
       releaseScene();
       return;
     }
+    // Hold the end of the sticky range while the visible animation catches up.
+    if (pinned && offset > travel + 1) {
+      window.scrollTo({ top: scrollY - (offset - travel), behavior: 'instant' });
+      offset = travel;
+    }
+    furthestScroll = Math.max(furthestScroll, scrollY);
     positionPortfolio(offset);
-    furthestProgress = Math.max(furthestProgress, clamp(offset / travel));
+    const target = offset >= travel - 1 ? 1 : clamp(offset / travel);
+    if (target <= furthestProgress) {
+      scrollFrameTime = 0;
+      render(furthestProgress);
+      return;
+    }
+    const elapsed = scrollFrameTime ? Math.min(now - scrollFrameTime, 34) : 0;
+    scrollFrameTime = now;
+    furthestProgress = Math.min(target, furthestProgress + elapsed / minimumScrollPlayback);
     render(furthestProgress);
+    if (furthestProgress >= 1) releaseScene();
+    else if (furthestProgress < target) scheduleUpdate();
+    else scrollFrameTime = 0;
   }
 
   function releaseScene() {
@@ -128,6 +151,7 @@ export function initInvestmentPuzzle(root: HTMLElement) {
     const anchorTop = anchor.getBoundingClientRect().top;
     released = true;
     travel = 0;
+    scrollFrameTime = 0;
     render(1);
     root.removeAttribute('data-puzzle-motion');
     root.removeAttribute('data-puzzle-demo-motion');
@@ -157,6 +181,7 @@ export function initInvestmentPuzzle(root: HTMLElement) {
     stopReplay();
     released = false;
     furthestProgress = 0;
+    scrollFrameTime = 0;
     measure(false);
     const pinned = root.hasAttribute('data-puzzle-motion') || root.hasAttribute('data-puzzle-demo-motion');
     const startScroll = scrollY + progressAnchor.getBoundingClientRect().top - progressStart;
@@ -247,7 +272,8 @@ export function initInvestmentPuzzle(root: HTMLElement) {
     progressStart = availableTop;
     // A taller free area under the pinned scene needs a shorter handoff to the next section.
     const freeSpace = Math.max(0, availableHeight - stage.getBoundingClientRect().height);
-    travel = Math.max(viewportHeight * 0.55, viewportHeight * (wide ? 0.95 : 1.55) - freeSpace);
+    const baseTravel = Math.max(viewportHeight * 0.55, viewportHeight * (wide ? 0.95 : 1.55) - freeSpace);
+    travel = baseTravel * scrollDistanceMultiplier;
     root.style.setProperty('--investment-pin', `${availableTop / scale}px`);
     root.style.setProperty('--investment-scroll', `${travel / scale}px`);
     root.toggleAttribute('data-puzzle-motion', !demoOnly);

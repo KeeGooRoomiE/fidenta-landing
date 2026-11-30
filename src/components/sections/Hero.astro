@@ -42,7 +42,7 @@ const cards = [
 
     <div class="hero-actions">
       <a href="#cta" data-cta-audience="investor" aria-describedby="hero-project-note" class="hero-btn hero-btn--primary">Обсудить инвестиции</a>
-      <a href="#cta" data-cta-audience="owner" aria-describedby="hero-project-note" class="hero-btn hero-btn--secondary plat-outline"><span class="text-fg">Я собственник</span></a>
+      <a href="#cta" data-cta-audience="owner" aria-describedby="hero-project-note" class="hero-btn hero-btn--secondary plat-outline"><span class="text-gold-plate">Я собственник</span></a>
     </div>
 
     <p class="hero-project-note" id="hero-project-note">Оставьте номер — перезвоним и обсудим вашу задачу</p>
@@ -166,7 +166,7 @@ const cards = [
     margin-top: 24px;
     font-size: 16px;
     line-height: 1.22;
-    color: #dedede;
+    color: var(--color-copy);
   }
 
   .hero-intro > span > span { display: inline-block; max-width: 100%; }
@@ -174,7 +174,7 @@ const cards = [
   .hero-project-note {
     max-width: 58ch;
     margin-top: 10px;
-    color: var(--color-copy);
+    color: var(--color-legal);
     font-family: var(--font-legal);
     font-size: 12px;
     line-height: 1.3;
@@ -218,7 +218,6 @@ const cards = [
   }
 
   .hero-btn--secondary {
-    color: var(--color-fg);
     --hero-btn-fill: linear-gradient(var(--color-cta-dark), var(--color-cta-dark));
     background: var(--color-cta-dark);
   }
@@ -245,6 +244,7 @@ const cards = [
 
   .hero-card p {
     margin-top: 3px;
+    color: var(--color-card-copy);
     font-size: 14px;
     line-height: 1.22;
   }
@@ -412,7 +412,6 @@ const cards = [
 
     .hero-card p {
       margin-top: 10px;
-      color: #dedede;
     }
 
     .channel-plane { display: none; }

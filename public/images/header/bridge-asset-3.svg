@@ -15,6 +15,12 @@
         fill: #d7b979;
       }
 
+      .cls-11 {
+        stroke: #d7b979;
+        stroke-width: .65px;
+        stroke-linejoin: round;
+      }
+
       .cls-12 {
         fill: url(#linear-gradient-2);
       }

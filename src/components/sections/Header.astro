@@ -249,6 +249,13 @@ const assets = `${import.meta.env.BASE_URL}images/header/`;
     }
   }
 
+  @media (640px <= width < 1024px) {
+    .header-bridge {
+      width: 91px;
+      --bridge-height: 40px;
+    }
+  }
+
   @media (min-width: 1024px) {
     .site-header {
       --header-inset: clamp(24px, 3.333%, 48px);
@@ -281,11 +288,9 @@ const assets = `${import.meta.env.BASE_URL}images/header/`;
     }
 
     .header-bridge {
-      width: 120px;
+      width: 109px;
       --bridge-height: 49px;
     }
-
-    .header-bridge img { translate: 0 -2.5px; }
 
     .header-wordmark {
       min-width: 154px;
