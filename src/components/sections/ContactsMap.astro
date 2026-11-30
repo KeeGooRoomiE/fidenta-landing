@@ -75,7 +75,7 @@ const info = [
               aria-haspopup="true"
               aria-expanded="false"
             >
-              <span class="text-gold-plate">Построить маршрут</span>
+              <span class="text-action-ink">Построить маршрут</span>
             </Button>
             <div
               data-route-menu
@@ -156,8 +156,11 @@ const info = [
   .leaflet-container .fidenta-pin img {
     display: block;
     width: 26px;
-    height: 14px;
+    height: auto;
     object-fit: contain;
+  }
+  @media (min-width: 1024px) {
+    .leaflet-container .fidenta-pin img { width: 30px; }
   }
   /* Подсказка (popup) в цветах сайта */
   .leaflet-popup-content-wrapper {

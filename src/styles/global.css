@@ -46,6 +46,7 @@
   --color-copy: #D6D9D3;
   --color-card-copy: #BEC9BF;
   --color-legal: #94A49A;
+  --color-action-ink: #CEBEA0;
   --color-fg-dim: #D4D4D4;       /* нейтральный (не кремовый) светлый текст — встречается
                                      в отдельных блоках (напр. «Крупный актив»), светлее
                                      muted, но холоднее/темнее fg      → text-fg-dim   */
@@ -108,6 +109,12 @@
   html {
     color-scheme: only dark;
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+  }
+
+  html[data-investment-scroll-hold] {
+    overflow-y: hidden;
+    overscroll-behavior-y: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -417,7 +424,7 @@
   padding: 6px 12px;
   border-radius: 9px;
   background-color: var(--surface-40);
-  color: #cebea0;
+  color: var(--color-action-ink);
   font: 18px/1.15 var(--font-accent);
   text-align: center;
   cursor: pointer;

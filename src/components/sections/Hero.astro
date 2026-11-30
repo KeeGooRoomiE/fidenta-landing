@@ -42,7 +42,7 @@ const cards = [
 
     <div class="hero-actions">
       <a href="#cta" data-cta-audience="investor" aria-describedby="hero-project-note" class="hero-btn hero-btn--primary">Обсудить инвестиции</a>
-      <a href="#cta" data-cta-audience="owner" aria-describedby="hero-project-note" class="hero-btn hero-btn--secondary plat-outline"><span class="text-gold-plate">Я собственник</span></a>
+      <a href="#cta" data-cta-audience="owner" aria-describedby="hero-project-note" class="hero-btn hero-btn--secondary plat-outline">Я собственник</a>
     </div>
 
     <p class="hero-project-note" id="hero-project-note">Оставьте номер — перезвоним и обсудим вашу задачу</p>
@@ -218,6 +218,7 @@ const cards = [
   }
 
   .hero-btn--secondary {
+    color: var(--color-action-ink);
     --hero-btn-fill: linear-gradient(var(--color-cta-dark), var(--color-cta-dark));
     background: var(--color-cta-dark);
   }

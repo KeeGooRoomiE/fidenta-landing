@@ -56,8 +56,16 @@ export function initInvestmentPuzzle(root: HTMLElement) {
   let lastCount = -1;
   let lastProgress = -1;
   let replayFrame = 0;
+  let holdingScroll = false;
+  let touchStartY = 0;
 
   root.setAttribute('data-puzzle-ready', '');
+
+  function holdScroll(hold: boolean) {
+    if (holdingScroll === hold) return;
+    holdingScroll = hold;
+    document.documentElement.toggleAttribute('data-investment-scroll-hold', hold);
+  }
 
   function updateCounter(landed: number) {
     if (landed === lastCount) return;
@@ -119,18 +127,19 @@ export function initInvestmentPuzzle(root: HTMLElement) {
     const pinned = demoPinned || root.hasAttribute('data-puzzle-motion');
     const stage = demoPinned ? demo : pin;
     const passedStage = stage.getBoundingClientRect().bottom <= (header?.getBoundingClientRect().bottom ?? 0);
-    if ((movingBack && furthestProgress > 0) || (offset >= travel && passedStage && (!pinned || furthestProgress === 0))) {
+    if ((movingBack && furthestProgress > 0) || (offset >= travel && passedStage && (!pinned || furthestProgress === 0 || holdingScroll))) {
       releaseScene();
       return;
     }
-    // Hold the end of the sticky range while the visible animation catches up.
-    if (pinned && offset > travel + 1) {
-      window.scrollTo({ top: scrollY - (offset - travel), behavior: 'instant' });
+    // Stop native scrolling at the end of the sticky range while the animation catches up.
+    if (pinned && !holdingScroll && offset >= travel - 1) {
+      holdScroll(true);
+      if (offset > travel + 1) window.scrollTo({ top: scrollY - (offset - travel), behavior: 'instant' });
       offset = travel;
     }
     furthestScroll = Math.max(furthestScroll, scrollY);
     positionPortfolio(offset);
-    const target = offset >= travel - 1 ? 1 : clamp(offset / travel);
+    const target = holdingScroll || offset >= travel - 1 ? 1 : clamp(offset / travel);
     if (target <= furthestProgress) {
       scrollFrameTime = 0;
       render(furthestProgress);
@@ -153,6 +162,7 @@ export function initInvestmentPuzzle(root: HTMLElement) {
     travel = 0;
     scrollFrameTime = 0;
     render(1);
+    holdScroll(false);
     root.removeAttribute('data-puzzle-motion');
     root.removeAttribute('data-puzzle-demo-motion');
     portfolio?.style.removeProperty('--portfolio-puzzle-offset');
@@ -179,6 +189,7 @@ export function initInvestmentPuzzle(root: HTMLElement) {
   replay.addEventListener('click', () => {
     if (reducedMotion.matches) return;
     stopReplay();
+    holdScroll(false);
     released = false;
     furthestProgress = 0;
     scrollFrameTime = 0;
@@ -222,6 +233,7 @@ export function initInvestmentPuzzle(root: HTMLElement) {
     const wide = desktop.matches;
     if (reducedMotion.matches) {
       stopReplay();
+      holdScroll(false);
       travel = 0;
       root.removeAttribute('data-puzzle-motion');
       root.removeAttribute('data-puzzle-demo-motion');
@@ -285,10 +297,20 @@ export function initInvestmentPuzzle(root: HTMLElement) {
   }
 
   addEventListener('scroll', scheduleUpdate, { passive: true });
-  addEventListener('wheel', interruptReplay, { passive: true });
-  addEventListener('touchstart', interruptReplay, { passive: true });
+  addEventListener('wheel', (event) => {
+    interruptReplay();
+    if (holdingScroll && event.deltaY < -2 && !event.ctrlKey) releaseScene();
+  }, { passive: true });
+  addEventListener('touchstart', (event) => {
+    interruptReplay();
+    touchStartY = event.touches[0].clientY;
+  }, { passive: true });
+  addEventListener('touchmove', (event) => {
+    if (holdingScroll && event.touches.length === 1 && event.touches[0].clientY - touchStartY > 16) releaseScene();
+  }, { passive: true });
   addEventListener('keydown', (event) => {
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) interruptReplay();
+    if (holdingScroll && (['ArrowUp', 'PageUp', 'Home'].includes(event.key) || (event.key === ' ' && event.shiftKey))) releaseScene();
   });
   function scheduleMeasure() {
     if (layoutFrame) return;
