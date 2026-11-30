@@ -22,14 +22,8 @@ const occlusion = (index: number) => index === 2
 
       <div class="investment-grid">
         <div class="investment-copy">
-          <p>Фидента объединяет участников вокруг проектов коммерческой недвижимости. Каждая доля становится частью общего капитала, необходимого для реализации проекта<span class="investment-end">.</span></p>
-          <div id="investment-details" class="investment-details">
-            <p tabindex="-1">Капитал направляют в торговые помещения, склады, сервисные и другие коммерческие объекты с потенциалом арендного дохода и роста стоимости. Для нас недвижимость — долгосрочный актив. Её ценность раскрывают грамотное использование, профессиональное управление и развитие</p>
-          </div>
-          <button type="button" class="investment-more" data-puzzle-expand aria-expanded="false" aria-controls="investment-details">
-            <span class="text-gold-plate text-plat-dense" data-puzzle-expand-label>читать далее</span>
-            <span class="investment-chevron" aria-hidden="true"></span>
-          </button>
+          <p>Фидента объединяет участников вокруг проектов коммерческой недвижимости. Каждая доля становится частью общего капитала, необходимого для реализации проекта</p>
+          <p>Капитал направляют в торговые помещения, склады, сервисные и другие коммерческие объекты с потенциалом арендного дохода и роста стоимости. Для нас недвижимость — долгосрочный актив. Её ценность раскрывают грамотное использование, профессиональное управление и развитие</p>
         </div>
 
         <div class="investment-demo-track">
@@ -226,24 +220,24 @@ const occlusion = (index: number) => index === 2
   }
 
   @media (width < 1024px) {
-    [data-puzzle-expanded] .investment-demo-track {
+    [data-puzzle-demo-layout] .investment-demo-track {
       display: block;
       grid-column: 1 / -1;
     }
 
-    [data-puzzle-expanded] [data-puzzle-demo-marker] {
+    [data-puzzle-demo-layout] [data-puzzle-demo-marker] {
       display: block;
       height: 0;
     }
 
-    [data-puzzle-expanded] .investment-demo {
+    [data-puzzle-demo-layout] .investment-demo {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       row-gap: 10px;
       background: var(--puzzle-background);
     }
 
-    [data-puzzle-expanded] .investment-demo > * {
+    [data-puzzle-demo-layout] .investment-demo > * {
       grid-area: auto;
     }
   }
@@ -254,48 +248,7 @@ const occlusion = (index: number) => index === 2
     line-height: 1.23;
   }
 
-  .investment-details p {
-    margin-top: 7px;
-    scroll-margin-top: 88px;
-  }
-
-  .investment-more {
-    display: none;
-    min-height: 36px;
-    padding: 0 8px 0 0;
-    align-items: center;
-    gap: 8px;
-    color: #d9bc83;
-    text-align: left;
-    cursor: pointer;
-    scroll-margin-top: 98px;
-  }
-
-  .investment-more:hover [data-puzzle-expand-label],
-  .investment-more:focus-visible [data-puzzle-expand-label] {
-    text-decoration: underline #b9a274;
-    text-underline-offset: 3px;
-  }
-
-  [data-puzzle-ready] .investment-more {
-    display: inline-flex;
-  }
-
-  [data-puzzle-ready]:not([data-puzzle-expanded]) .investment-details {
-    display: none;
-  }
-
-  .investment-chevron {
-    width: 7px;
-    height: 7px;
-    border: solid currentColor;
-    border-width: 0 1px 1px 0;
-    transform: translateY(-2px) rotate(45deg);
-  }
-
-  [data-puzzle-expanded] .investment-chevron {
-    transform: translateY(2px) rotate(225deg);
-  }
+  .investment-copy > p + p { margin-top: 0.4em; }
 
   .investment-capital {
     display: grid;
@@ -363,7 +316,6 @@ const occlusion = (index: number) => index === 2
     font-size: 11px;
   }
 
-  [data-puzzle-ready]:not([data-puzzle-expanded]) .investment-end { display: none; }
   .investment-visual { display: contents; }
   .investment-picture { position: relative; }
 
@@ -465,8 +417,6 @@ const occlusion = (index: number) => index === 2
     .investment-eyebrow { line-height: 1.12; }
     .investment-heading h2 { margin-top: 5px; }
     .investment-grid { gap: 7px; }
-    .investment-copy { font-size: 14px; line-height: 1.15; }
-    .investment-more { min-height: 32px; }
     .investment-capital { min-height: 105px; padding-block: 8px; line-height: 1.1; }
     .investment-amount { margin-top: 5px; }
     .investment-amount > :first-child { font-size: clamp(25px, 7.5vw, 32px); }
@@ -493,8 +443,6 @@ const occlusion = (index: number) => index === 2
 
     [data-puzzle-short] .investment-heading { margin-bottom: 5px; }
     [data-puzzle-short] .investment-grid { gap: 4px; }
-    [data-puzzle-short] .investment-copy { font-size: 13px; }
-    [data-puzzle-short] .investment-more { min-height: 28px; }
     [data-puzzle-short] .investment-directions { min-height: 40px; }
   }
 
@@ -508,8 +456,6 @@ const occlusion = (index: number) => index === 2
     }
 
     .investment-copy { grid-column: 1 / -1; }
-    .investment-copy > p { display: inline; }
-    .investment-more { min-height: 30px; }
     .investment-capital { grid-area: 2 / 1 / 4; }
 
     .investment-amount > :first-child {
@@ -556,21 +502,7 @@ const occlusion = (index: number) => index === 2
       display: none;
     }
 
-    /* Keep the capital card aligned as the desktop text opens. */
-    [data-puzzle-ready]:not([data-puzzle-expanded]) .investment-details {
-      display: block;
-      visibility: hidden;
-    }
-    .investment-copy { display: flex; flex-direction: column; align-items: flex-start; }
-    [data-puzzle-ready]:not([data-puzzle-expanded]) .investment-more { order: -1; }
-    [data-puzzle-ready]:not([data-puzzle-expanded]) .investment-copy > p { order: -2; }
-    .investment-copy {
-      grid-area: 1 / 1;
-      font-size: clamp(16px, 1.05vw, 20px);
-      line-height: 1.3;
-    }
-
-
+    .investment-copy { grid-area: 1 / 1; }
 
     .investment-grid {
       display: grid;

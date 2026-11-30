@@ -42,14 +42,14 @@ const animateBirds = import.meta.env.DEV || import.meta.env.PUBLIC_FIDENTA_ANIMA
             <div class="stage-card">
               <p class="text-xs uppercase tracking-wider text-sand">{phase}</p>
               <h3 class="mt-1.5 text-2xl text-fg md:text-3xl">{title}</h3>
-              <p class="stage-description text-lg leading-snug text-copy">{description}</p>
+              <p class="stage-description leading-snug text-copy">{description}</p>
             </div>
           </article>
         ))}
       </div>
       <span data-cooperation-count class="sr-only" aria-live="polite">Этап 1 из {stages.length}</span>
     </div>
-    <p class="relative mt-7 font-legal text-[13px] text-legal">Состав работ, полномочия команды и порядок отчётности фиксируем в договоре по конкретному объекту</p>
+    <p class="relative mt-7 font-legal text-xs text-legal">Состав работ, полномочия команды и порядок отчётности фиксируем в договоре по конкретному объекту</p>
   </div>
 </Section>
 
@@ -195,7 +195,7 @@ const animateBirds = import.meta.env.DEV || import.meta.env.PUBLIC_FIDENTA_ANIMA
       linear-gradient(154deg, #153229, #0b211a 62%, #091914);
     box-shadow: inset 0 0 0 0.7px rgb(216 200 158 / 52%), inset 0 1px rgb(243 229 197 / 13%), 0 12px 22px rgb(2 10 7 / 38%);
   }
-  .stage-description { margin-top: 8px; font-size: 16px; line-height: 1.35; }
+  .stage-description { margin-top: 8px; font-size: 14px; line-height: 1.35; }
   @media (hover: hover) and (pointer: fine) {
     .stage-track { cursor: grab; }
   }
@@ -241,7 +241,6 @@ const animateBirds = import.meta.env.DEV || import.meta.env.PUBLIC_FIDENTA_ANIMA
     .stage-track { --stage-inset: 38%; gap: clamp(14px, 1.6vw, 26px); padding-block: 22px 24px; }
     .cooperation-layout > .text-legal { text-align: start; }
     .stage-card { padding: 18px 24px 24px; }
-    .stage-description { font-size: 18px; }
   }
   @media (prefers-reduced-motion: no-preference) {
     [data-birds-visible] .bridge-birds {

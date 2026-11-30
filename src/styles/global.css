@@ -256,15 +256,11 @@
   }
 }
 
-/* Подзаголовок (lead) под H2: Forum 16 → 20px. */
+/* Подзаголовок (lead) под H2: Forum 16px. */
 @utility text-lead {
   font-family: var(--font-accent);
   font-size: 1rem;
   line-height: 1.375;
-  @media (min-width: 768px) {
-    font-size: 1.25rem;
-    line-height: 1.35;
-  }
 }
 
 /* Тонкая золотая линия (hairline, рамка-разделитель, маркер списка): градиент «Plat» как фон. */

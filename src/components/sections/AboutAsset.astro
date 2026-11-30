@@ -29,7 +29,7 @@ const cards = [
 
 <Section id="about" class="about-section" aria-label="О компании">
   <SectionHeading eyebrow="О компании" leadMax="max-w-[948px]" class="about-heading">
-    <span class="text-gold-plate">Раскрываем потенциал</span> коммерческой недвижимости
+    <span class="about-title-accent">Раскрываем потенциал</span> коммерческой недвижимости
     <Fragment slot="lead">
       <span>Мы верим, что за каждым объектом стоят не только квадратные метры, но и возможности</span>
       <span>Фидента объединяет капитал, опыт и людей, чтобы находить новые пути развития коммерческой недвижимости</span>
@@ -40,10 +40,10 @@ const cards = [
     <figure class="about-figure">
       <div class="about-photo plat-outline">
         <img
-          src={`${base}images/office.webp`}
+          src={`${base}images/office-about.webp`}
           alt="Офис управляющей компании «Фидента»"
-          width="1535"
-          height="1024"
+          width="1600"
+          height="900"
           loading="lazy"
           decoding="async"
         />
@@ -51,8 +51,8 @@ const cards = [
 
       <figcaption class="about-caption plat-outline">
         <p>
-          Что будет востребовано здесь через год, пять, десять лет?<br class="mobile-break" />
-          Во сколько это обойдётся? <br class="desktop-break" />Кому доверить работу?<br class="mobile-break" />
+          Что будет востребовано здесь через год, пять, десять лет?<br class="mobile-break" />{' '}
+          Во сколько это обойдётся? <br class="desktop-break" />Кому доверить работу?<br />
           Эти вопросы стоит задать до того, как <span class="desktop-wording">в проект </span>вложены миллионы
         </p>
       </figcaption>
@@ -107,6 +107,10 @@ const cards = [
     zoom: 1;
   }
 
+  .about-title-accent {
+    color: var(--plat-text-midpoint);
+  }
+
   .about-section :global(.about-heading .text-lead) {
     margin-top: 0;
     color: var(--color-copy);
@@ -157,7 +161,7 @@ const cards = [
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 8%;
+    object-position: center;
   }
 
   .about-card,
@@ -204,7 +208,11 @@ const cards = [
     letter-spacing: -0.01em;
   }
 
-  .about-card p,
+  .about-card p {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
   .about-caption {
     font-size: 16px;
     line-height: 1.1;
@@ -212,7 +220,6 @@ const cards = [
 
   .about-card p {
     margin-top: 3px;
-    letter-spacing: -0.05em;
   }
 
   .about-caption {
@@ -225,7 +232,6 @@ const cards = [
   .about-caption p {
     width: 100%;
     max-width: 534px;
-    letter-spacing: -0.05em;
   }
 
   .desktop-break, .desktop-wording {
@@ -238,8 +244,7 @@ const cards = [
     .about-photo { aspect-ratio: 350 / 190; }
     .about-card { min-height: 98px; padding: 10px; gap: 11px; }
     .about-icon { width: 42px; }
-    .about-card p { font-size: 14px; margin-top: 0; }
-    .about-card:nth-child(3) p { font-size: 16px; }
+    .about-card p { margin-top: 0; }
 
     .about-caption::after { display: none; }
 
@@ -317,5 +322,6 @@ const cards = [
     .about-caption p { max-width: none; }
     .mobile-break { display: none; }
     .desktop-break, .desktop-wording { display: inline; }
+    .about-caption p { letter-spacing: -0.8px; }
   }
 </style>

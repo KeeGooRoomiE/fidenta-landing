@@ -15,9 +15,6 @@ export function initInvestmentPuzzle(root: HTMLElement) {
   const replay = root.querySelector<HTMLButtonElement>('[data-puzzle-replay]')!;
   const header = document.querySelector<HTMLElement>('.header-bar');
   const portfolio = document.getElementById('portfolio');
-  const expand = root.querySelector<HTMLButtonElement>('[data-puzzle-expand]')!;
-  const expandLabel = expand.querySelector<HTMLElement>('[data-puzzle-expand-label]')!;
-  const firstDetail = root.querySelector<HTMLElement>('#investment-details p')!;
   const amount = root.querySelector<HTMLElement>('[data-puzzle-amount]')!;
   const count = root.querySelector<HTMLElement>('[data-puzzle-count]')!;
   const percent = root.querySelector<HTMLElement>('[data-puzzle-percent]')!;
@@ -57,27 +54,6 @@ export function initInvestmentPuzzle(root: HTMLElement) {
   let lastProgress = -1;
   let replayFrame = 0;
 
-  function setExpanded(open: boolean) {
-    root.toggleAttribute('data-puzzle-expanded', open);
-    expand.setAttribute('aria-expanded', String(open));
-    expandLabel.textContent = open ? 'свернуть текст' : 'читать далее';
-  }
-
-  expand.addEventListener('click', (event) => {
-    const opening = expand.getAttribute('aria-expanded') !== 'true';
-    stopReplay();
-    setExpanded(opening);
-    measure();
-    if (!opening) {
-      marker.scrollIntoView({ block: 'start', behavior: 'instant' });
-    } else {
-      if (event.detail === 0) firstDetail.focus({ preventScroll: true });
-      const detailTop = firstDetail.getBoundingClientRect().top + scrollY;
-      const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
-      if (!desktop.matches) window.scrollTo({ top: detailTop - headerBottom - 12, behavior: 'instant' });
-    }
-    update();
-  });
   root.setAttribute('data-puzzle-ready', '');
 
   function updateCounter(landed: number) {
@@ -219,12 +195,12 @@ export function initInvestmentPuzzle(root: HTMLElement) {
     portfolioScale = 0;
     portfolio?.style.removeProperty('--portfolio-puzzle-offset');
     const wide = desktop.matches;
-    const demoOnly = !phone.matches && !wide && expand.getAttribute('aria-expanded') === 'true';
     if (reducedMotion.matches) {
       stopReplay();
       travel = 0;
       root.removeAttribute('data-puzzle-motion');
       root.removeAttribute('data-puzzle-demo-motion');
+      root.removeAttribute('data-puzzle-demo-layout');
       root.removeAttribute('data-puzzle-compact');
       root.removeAttribute('data-puzzle-short');
       root.removeAttribute('data-puzzle-tight');
@@ -236,23 +212,26 @@ export function initInvestmentPuzzle(root: HTMLElement) {
     if (released) return;
     root.removeAttribute('data-puzzle-tight');
 
-    const stage = demoOnly ? demo : pin;
-    const bounds = stage.getBoundingClientRect();
+    root.removeAttribute('data-puzzle-demo-layout');
+    const bounds = pin.getBoundingClientRect();
     // getBoundingClientRect учитывает масштаб страницы, а CSS top задаётся в локальных пикселях.
-    const scale = stage.offsetWidth ? bounds.width / stage.offsetWidth : 1;
+    const scale = pin.offsetWidth ? bounds.width / pin.offsetWidth : 1;
     // Mobile browser chrome can resize the visual viewport mid-scroll.
     // Keep the sticky geometry tied to the smallest viewport instead.
     const viewportHeight = viewport.getBoundingClientRect().height || innerHeight;
     const headerGap = wide ? Math.min(64, Math.max(24, viewportHeight * 0.045)) : 10;
     const availableTop = (header?.getBoundingClientRect().bottom ?? 0) + headerGap;
     const availableHeight = viewportHeight - availableTop - 8;
+    const demoOnly = !wide && bounds.height > availableHeight;
+    root.toggleAttribute('data-puzzle-demo-layout', demoOnly);
+    const stage = demoOnly ? demo : pin;
     const room = availableHeight / scale;
     root.style.setProperty('--investment-room', `${Math.round(room)}px`);
     root.toggleAttribute('data-puzzle-compact', wide && room < 670);
     root.toggleAttribute('data-puzzle-short', !wide && !demoOnly && room < 565);
     if (stage.getBoundingClientRect().height > availableHeight) {
       root.toggleAttribute('data-puzzle-tight', phone.matches && !demoOnly);
-      if (!phone.matches && stage.getBoundingClientRect().height > availableHeight) {
+      if ((!phone.matches || demoOnly) && stage.getBoundingClientRect().height > availableHeight) {
         // На низких экранах сцена проходит под шапкой вместе со страницей.
         root.removeAttribute('data-puzzle-tight');
         root.removeAttribute('data-puzzle-motion');

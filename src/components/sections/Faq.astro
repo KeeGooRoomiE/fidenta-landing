@@ -50,7 +50,7 @@ const extraQuestions = [
         <div class="faq-visual w-full" aria-hidden="true">
           <img src={`${base}images/faq-illustration-plat.png`} width="720" height="480" alt="" loading="lazy" decoding="async" />
         </div>
-        <p class="mb-4 mt-3 font-accent text-lg text-copy">Не нашли свой вопрос?<br class="lg:hidden" />{' '}Обсудим вашу задачу</p>
+        <p class="mb-4 mt-3 font-accent text-base text-copy">Не нашли свой вопрос?<br class="lg:hidden" />{' '}Обсудим вашу задачу</p>
         <div class="faq-contact-action w-full text-plat-dense">
           <ContactMenu label="Задать вопрос специалисту" />
         </div>
@@ -65,7 +65,7 @@ const extraQuestions = [
               <span>{question}</span>
               <span class="faq-plus text-gold-plate text-plat-dense" aria-hidden="true">+</span>
             </summary>
-            <p class="mx-5 border-t border-cream/20 pb-5 pt-3 font-accent text-base leading-snug text-copy md:text-lg">{answer.replace(/\.$/, "")}</p>
+            <p class="mx-5 border-t border-cream/20 pb-5 pt-3 font-accent text-sm leading-snug text-copy">{answer.replace(/\.$/, "")}</p>
           </details>
         ))}
       </div>
