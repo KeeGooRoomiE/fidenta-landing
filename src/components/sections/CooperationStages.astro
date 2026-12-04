@@ -4,7 +4,6 @@ import Section from '../ui/Section.astro';
 import { cooperationStages as stages } from '../../data/cooperation';
 
 const base = import.meta.env.BASE_URL;
-const animateBirds = import.meta.env.DEV || import.meta.env.PUBLIC_FIDENTA_ANIMATE_BIRDS === 'true';
 ---
 
 <Section id="cooperation" class="cooperation" data-cooperation>
@@ -16,12 +15,8 @@ const animateBirds = import.meta.env.DEV || import.meta.env.PUBLIC_FIDENTA_ANIMA
       </SectionHeading>
     </div>
 
-    <div class="bridge-visual" aria-hidden="true" data-animate-birds={animateBirds ? '' : undefined}>
-      <img src={`${base}images/cooperation-bridge.webp`} width="1100" height="620" alt="" loading="lazy" decoding="async" />
-      <svg class="bridge-birds" viewBox="0 0 80 36" fill="currentColor" focusable="false">
-        <path d="M3 23c8-2 16 0 22 4 8-7 15-9 23-8-8 2-14 6-20 11l-3 2-3-2C16 26 10 24 3 23Z" />
-        <path d="M48 9c6-1 11 0 16 3 4-5 9-7 14-8-5 3-8 6-12 10l-2 1-2-1c-5-3-9-5-14-5Z" opacity=".62" />
-      </svg>
+    <div class="bridge-visual" aria-hidden="true">
+      <img src={`${base}images/cooperation-bridge-cropped.png`} width="1660" height="887" alt="" loading="lazy" decoding="async" />
     </div>
 
     <div class="cooperation-panel relative" data-cooperation-panel>
@@ -62,15 +57,6 @@ const animateBirds = import.meta.env.DEV || import.meta.env.PUBLIC_FIDENTA_ANIMA
     const count = root.querySelector<HTMLElement>('[data-cooperation-count]')!;
     const stops = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-stage-stop]'));
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const bridge = root.querySelector('[data-animate-birds]');
-    if (bridge && 'IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) return;
-        bridge.setAttribute('data-birds-visible', '');
-        observer.disconnect();
-      }, { threshold: 0.35 });
-      observer.observe(bridge);
-    }
 
     let current = 0;
 
@@ -149,33 +135,29 @@ const animateBirds = import.meta.env.DEV || import.meta.env.PUBLIC_FIDENTA_ANIMA
   .cooperation-layout { display: grid; align-items: center; }
   .cooperation-intro { min-width: 0; }
   .cooperation-intro :global(.text-eyebrow) { --plat-text-fill: var(--gradient-plat-subtle); }
-  .bridge-visual { isolation: isolate; position: relative; }
-  .bridge-visual::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 9% 4% 2%;
-    background: radial-gradient(ellipse at 58% 50%, rgb(112 130 135 / 19%), transparent 65%),
-      radial-gradient(ellipse at 50% 92%, rgb(190 152 96 / 14%), transparent 58%);
+  .bridge-visual {
+    mask-image:
+      radial-gradient(ellipse 32% 48% at left top, transparent 82%, black 117%),
+      radial-gradient(ellipse 27% 55% at right top, transparent 57%, rgb(0 0 0 / 16%) 83%, rgb(0 0 0 / 65%) 107%, black 135%),
+      linear-gradient(to right, transparent, rgb(0 0 0 / 20%) 3%, black 12%, black 88%, rgb(0 0 0 / 20%) 97%, transparent),
+      linear-gradient(to bottom, transparent, rgb(0 0 0 / 12%) 2%, black 8%, black 80%, rgb(0 0 0 / 40%) 92%, transparent);
+    mask-composite: intersect;
   }
-  .bridge-visual img { display: block; width: 100%; height: auto; mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent), linear-gradient(black 96%, transparent); mask-composite: intersect; }
-  .bridge-birds {
-    position: absolute;
-    inset: 28% auto auto 19%;
-    width: clamp(25px, 6%, 56px);
-    color: rgb(206 194 167 / 70%);
-    pointer-events: none;
+  .bridge-visual img {
+    display: block;
+    width: 100%;
+    height: auto;
   }
   .bridge-stops { display: none; }
   .cooperation-panel { min-width: 0; }
   .bridge-progress { height: 2px; margin-inline: 8px; background: rgb(209 184 135 / 20%); }
   .bridge-progress span { display: block; height: 100%; width: calc(var(--stage-progress) * 1%); background: var(--gradient-gold); }
   .stage-track {
-    --stage-inset: 19%;
     position: relative;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 100%;
+    --stage-inset: max(11%, calc((100% - 340px) / 2));
     gap: 10px;
     padding: 18px var(--stage-inset) 24px;
     overflow-x: auto;
@@ -187,7 +169,8 @@ const animateBirds = import.meta.env.DEV || import.meta.env.PUBLIC_FIDENTA_ANIMA
   .stage-track[data-dragging] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
   .stage-detail { scroll-snap-align: center; min-width: 0; }
   .stage-card {
-    height: 100%;
+    min-height: 100%;
+    aspect-ratio: 10 / 9;
     padding: 18px;
     border-radius: 12px;
     overflow-wrap: anywhere;
@@ -202,8 +185,6 @@ const animateBirds = import.meta.env.DEV || import.meta.env.PUBLIC_FIDENTA_ANIMA
   .cooperation-layout > .text-legal { margin-top: 14px; }
   @media (width < 1024px) {
     .bridge-visual { margin: 10px auto 7px; width: min(100%, 480px); }
-    .stage-track { --stage-inset: max(11%, calc((100% - 340px) / 2)); }
-    .stage-card { height: auto; min-height: 100%; aspect-ratio: 1; }
   }
   @media (width < 640px) {
     .cooperation { padding-block: 16px; }
@@ -214,13 +195,6 @@ const animateBirds = import.meta.env.DEV || import.meta.env.PUBLIC_FIDENTA_ANIMA
   @media (min-width: 1024px) {
     .cooperation-layout { grid-template-columns: minmax(0, 1fr); }
     .bridge-visual { width: 100%; margin-top: 12px; }
-    .bridge-visual img { mask-image: linear-gradient(to right, transparent, black 2%, black 97%, transparent); }
-    .bridge-visual::before {
-      inset: 0;
-      background: radial-gradient(ellipse at 66% 42%, #203c3a 0%, transparent 67%),
-        radial-gradient(ellipse at 50% 95%, rgb(163 133 84 / 19%), transparent 64%);
-      mask-image: radial-gradient(ellipse at 55% 55%, black 25%, transparent 76%);
-    }
     .bridge-scale { position: relative; }
     .bridge-progress { position: absolute; inset: 11px 0 auto; height: 1px; margin: 0; }
     .bridge-stops { display: grid; grid-template-columns: repeat(var(--stage-count), minmax(0, 1fr)); }
@@ -238,32 +212,14 @@ const animateBirds = import.meta.env.DEV || import.meta.env.PUBLIC_FIDENTA_ANIMA
     .bridge-stop-dot { width: 9px; height: 9px; border: 1px solid #ad9c79; border-radius: 50%; background: #061e16; }
     .bridge-stops button:is(:hover, [aria-current]) { color: var(--color-fg); }
     .bridge-stops button[aria-current] .bridge-stop-dot { background: #dfc797; box-shadow: 0 0 14px rgb(243 217 158 / 52%); }
-    .stage-track { --stage-inset: 38%; gap: clamp(14px, 1.6vw, 26px); padding-block: 22px 24px; }
+    .stage-track { --stage-inset: max(11%, calc((100% - 260px) / 2)); gap: clamp(14px, 1.6vw, 26px); padding-block: 22px 24px; }
     .cooperation-layout > .text-legal { text-align: start; }
-    .stage-card { padding: 18px 24px 24px; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    [data-birds-visible] .bridge-birds {
-      animation: bridge-bird-glide 4.2s ease-in-out;
-    }
-    [data-birds-visible] .bridge-birds path {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: bridge-bird-wings 1.15s ease-in-out 3;
-    }
-    [data-birds-visible] .bridge-birds path + path { animation-delay: .22s; }
     .stage-card {
       transform: translate(calc(var(--stage-side, 0) * -20%), calc(var(--stage-lift, 0) * 15px)) perspective(580px) rotateY(var(--stage-turn, 0deg)) scale(calc(1 - var(--stage-depth, 0) * .12));
       opacity: calc(1 - var(--stage-depth, 0) * .32);
     }
-  }
-  @keyframes bridge-bird-glide {
-    from { transform: translate(-30%, 15%); }
-    62% { transform: translate(-8%, -8%); }
-    to { transform: translate(0); }
-  }
-  @keyframes bridge-bird-wings {
-    50% { transform: scaleY(.58) rotate(-5deg); }
   }
   @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
     .stage-card {
