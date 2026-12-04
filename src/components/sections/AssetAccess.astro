@@ -184,6 +184,10 @@ const occlusion = (index: number) => index === 2
     text-transform: uppercase;
   }
 
+  @media (640px <= width < 1024px) {
+    .investment-eyebrow { font-size: 14px; line-height: 1.25rem; }
+  }
+
   .investment-eyebrow::before {
     content: '';
     flex: 0 0 20px;
@@ -477,6 +481,10 @@ const occlusion = (index: number) => index === 2
     [data-puzzle-tight] .investment-capital { padding-block: 8px; }
     [data-puzzle-tight] .investment-board figcaption { margin-bottom: 4px; }
     [data-puzzle-tight] .investment-scene { padding-block: 4px; }
+    [data-puzzle-tight] .investment-picture {
+      width: min(var(--investment-expanded-picture-width, 100%), calc(clamp(105px, var(--investment-room) - 430px, 120px) * 1880 / 836));
+      margin-inline: auto;
+    }
     [data-puzzle-tight] .investment-directions { min-height: 50px; padding-block: 4px; }
 
     [data-puzzle-short] .investment-heading { margin-bottom: 5px; }

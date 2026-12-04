@@ -114,7 +114,7 @@ export function initInvestmentPuzzle(root: HTMLElement) {
       return;
     }
     if (released) {
-      const viewportHeight = viewport.getBoundingClientRect().height || innerHeight;
+      const viewportHeight = desktop.matches ? innerHeight : (viewport.getBoundingClientRect().height || innerHeight);
       if (root.getBoundingClientRect().top < viewportHeight) return;
       released = false;
       measure(false);
@@ -238,11 +238,12 @@ export function initInvestmentPuzzle(root: HTMLElement) {
     const scale = pin.offsetWidth ? bounds.width / pin.offsetWidth : 1;
     // Mobile browser chrome can resize the visual viewport mid-scroll.
     // Keep the sticky geometry tied to the smallest viewport instead.
-    const viewportHeight = viewport.getBoundingClientRect().height || innerHeight;
+    const viewportHeight = desktop.matches ? innerHeight : (viewport.getBoundingClientRect().height || innerHeight);
     const headerGap = wide ? Math.min(64, Math.max(24, viewportHeight * 0.045)) : 10;
     const availableTop = (header?.getBoundingClientRect().bottom ?? 0) + headerGap;
     const availableHeight = viewportHeight - availableTop - 8;
-    const demoOnly = !wide && bounds.height > availableHeight;
+    root.toggleAttribute('data-puzzle-tight', phone.matches && bounds.height > availableHeight);
+    const demoOnly = !wide && !phone.matches && bounds.height > availableHeight;
     root.toggleAttribute('data-puzzle-demo-layout', demoOnly);
     const stage = demoOnly ? demo : pin;
     const room = availableHeight / scale;
@@ -250,18 +251,14 @@ export function initInvestmentPuzzle(root: HTMLElement) {
     root.toggleAttribute('data-puzzle-compact', wide && room < 670);
     root.toggleAttribute('data-puzzle-short', !wide && !demoOnly && room < 565);
     if (stage.getBoundingClientRect().height > availableHeight) {
-      root.toggleAttribute('data-puzzle-tight', phone.matches && !demoOnly);
-      if ((!phone.matches || demoOnly) && stage.getBoundingClientRect().height > availableHeight) {
-        // На низких экранах сцена проходит под шапкой вместе со страницей.
-        root.removeAttribute('data-puzzle-tight');
-        root.removeAttribute('data-puzzle-motion');
-        root.removeAttribute('data-puzzle-demo-motion');
-        progressAnchor = demoOnly ? demoMarker : photo;
-        progressStart = demoOnly ? availableTop : viewportHeight - 24;
-        if (resizingPinnedPlayback) holdScroll(false);
-        else if (sync) update();
-        return;
-      }
+      // На низких экранах сцена проходит под шапкой вместе со страницей.
+      root.removeAttribute('data-puzzle-motion');
+      root.removeAttribute('data-puzzle-demo-motion');
+      progressAnchor = demoOnly ? demoMarker : photo;
+      progressStart = demoOnly ? availableTop : viewportHeight - 24;
+      if (resizingPinnedPlayback) holdScroll(false);
+      else if (sync) update();
+      return;
     }
     progressAnchor = demoOnly ? demoMarker : marker;
     const freeSpace = Math.max(0, availableHeight - stage.getBoundingClientRect().height);
