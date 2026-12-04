@@ -5,7 +5,10 @@ interface Props {
   photos: string[];
   facts?: string[];
   area?: string;
+  draftArea?: string;
   tenantCount?: number;
+  draftTenantCount?: number;
+  draftSince?: boolean;
   story?: { title: string; text: string }[];
   storyTitle?: string;
   id: string;
@@ -13,13 +16,13 @@ interface Props {
   projectHref?: string;
 }
 
-const { title, lead, photos, facts = [], area, tenantCount, story = [], storyTitle = title, id, class: className, projectHref } = Astro.props;
+const { title, lead, photos, facts = [], area, draftArea, tenantCount, draftTenantCount, draftSince, story = [], storyTitle = title, id, class: className, projectHref } = Astro.props;
 const [managedSince, occupancy, profile] = facts;
 const indicators = [
-  { label: 'В управлении', value: managedSince },
-  { label: 'Площадь', value: area },
+  { label: 'В управлении', value: managedSince, draft: draftSince },
+  { label: 'Площадь', value: area ?? (draftArea && `≈ ${draftArea}`), draft: !area && !!draftArea },
   { label: 'Заполняемость', value: occupancy },
-  { label: 'Кол-во арендаторов', value: tenantCount },
+  { label: 'Кол-во арендаторов', value: tenantCount ?? (draftTenantCount && '≈ ' + draftTenantCount), draft: tenantCount == null && !!draftTenantCount },
   { label: 'Направления деятельности', value: profile },
 ];
 const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text-xl leading-tight hover:underline';
@@ -66,9 +69,9 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
       {!projectHref && <div class="object-facts border-t border-cream/20 pt-3">
         <div class="fact-carousel">
         <dl class="fact-strip" tabindex="0" aria-label={`Показатели: ${title}`}>
-          {indicators.map(({ label, value }) => (
+          {indicators.map(({ label, value, draft }) => (
             <div><dt class="text-[11px] leading-tight text-card-copy">{label}</dt>
-              <dd class="mt-1 text-base leading-tight text-card-copy">{value ?? '—'}</dd></div>
+              <dd class="mt-1 text-base leading-tight text-card-copy" data-draft={draft || undefined}>{value ?? '—'}</dd></div>
           ))}
         </dl>
         <button type="button" class="fact-step" data-fact-step="1" aria-label="Следующий показатель">›</button>
@@ -111,6 +114,7 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
 </article>
 
 <style>
+  .fact-strip dd[data-draft] { color: #ceba95; }
   .object-card::after {
     position: absolute;
     z-index: 3;
