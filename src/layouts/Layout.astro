@@ -54,5 +54,8 @@ const base = import.meta.env.BASE_URL;
   <body>
     {/* Сюда Astro вставит содержимое страницы (index.astro и т.д.) */}
     <slot />
+    <script>
+      import "../scripts/telegram-splash";
+    </script>
   </body>
 </html>
