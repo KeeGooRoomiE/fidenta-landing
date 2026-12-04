@@ -28,7 +28,7 @@ import SectionHeading from '../ui/SectionHeading.astro';
 import Button from '../ui/Button.astro';
 import Section from '../ui/Section.astro';
 import { locations } from '../../data/locations';
-import { office, phones } from '../../data/site';
+import { company, office, phones } from '../../data/site';
 
 const base = import.meta.env.BASE_URL;
 
@@ -36,11 +36,11 @@ const base = import.meta.env.BASE_URL;
 const info = [
   {
     label: 'Реквизиты',
-    lines: ['[ДАННЫЕ: полное наименование юрлица]', 'ИНН [ДАННЫЕ] · ОГРН [ДАННЫЕ]', 'Юридический адрес: [ДАННЫЕ]'],
+    lines: [company.name, `ИНН ${company.inn} · КПП ${company.kpp}`, `ОГРН ${company.ogrn}`, `Юридический адрес: ${company.address}`],
   },
   {
     label: 'Личная встреча',
-    lines: ['Встречи проводятся по предварительной договорённости. Свяжитесь с нами, чтобы согласовать удобное время'],
+    lines: ['Встречи проводятся по предварительной договорённости. Позвоните нам, чтобы согласовать удобное время'],
   },
 ];
 ---
@@ -98,7 +98,7 @@ const info = [
           <div class="grid gap-1 font-accent text-sm leading-snug text-copy">
             <p>Адрес: {office.full}</p>
             <p>Номер телефона: <a href={phones.header.href} class="hover:underline">{phones.header.text}</a></p>
-            <p>Email: <a href="mailto:info@uk-fidenta.ru" class="hover:underline">info@uk-fidenta.ru</a></p>
+            <p>Email: <a href={`mailto:${company.email}`} class="hover:underline">{company.email}</a></p>
           </div>
         </div>
         {info.map((block) => (
