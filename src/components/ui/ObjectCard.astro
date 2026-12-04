@@ -4,8 +4,8 @@ interface Props {
   lead: string;
   photos: string[];
   facts?: string[];
-  labels?: string[];
-  extraFacts?: { label: string; value: string }[];
+  area?: string;
+  tenantCount?: number;
   story?: { title: string; text: string }[];
   storyTitle?: string;
   id: string;
@@ -13,7 +13,15 @@ interface Props {
   projectHref?: string;
 }
 
-const { title, lead, photos, facts = [], labels: factLabels = ['В управлении', 'Профиль', 'Заполняемость'], extraFacts = [], story = [], storyTitle = title, id, class: className, projectHref } = Astro.props;
+const { title, lead, photos, facts = [], area, tenantCount, story = [], storyTitle = title, id, class: className, projectHref } = Astro.props;
+const [managedSince, occupancy, profile] = facts;
+const indicators = [
+  { label: 'В управлении', value: managedSince },
+  { label: 'Площадь', value: area },
+  { label: 'Заполняемость', value: occupancy },
+  { label: 'Кол-во арендаторов', value: tenantCount },
+  { label: 'Направления деятельности', value: profile },
+];
 const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text-xl leading-tight hover:underline';
 ---
 
@@ -56,12 +64,15 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
         <p class="mt-2 text-sm leading-snug text-copy">{lead}</p>
       </div>
       {!projectHref && <div class="object-facts border-t border-cream/20 pt-3">
-        <dl class:list={['fact-strip', extraFacts.length > 0 && 'fact-strip--scroll']} tabindex="0" aria-label={`Показатели: ${title}`}>
-          {[...factLabels.map((label, index) => ({ label, value: facts[index] })), ...extraFacts].map(({ label, value }) => (
+        <div class="fact-carousel">
+        <dl class="fact-strip" tabindex="0" aria-label={`Показатели: ${title}`}>
+          {indicators.map(({ label, value }) => (
             <div><dt class="text-[11px] leading-tight text-card-copy">{label}</dt>
-              <dd class="mt-1 text-base leading-tight text-card-copy">{value}</dd></div>
+              <dd class="mt-1 text-base leading-tight text-card-copy">{value ?? '—'}</dd></div>
           ))}
         </dl>
+        <button type="button" class="fact-step" data-fact-step="1" aria-label="Следующий показатель">›</button>
+        </div>
       </div>}
       {projectHref ? (
         <a href={projectHref} class:list={[ctaClass, 'border-cream/20']}><span class="text-gold-plate">Обсудить проект <span aria-hidden="true">→</span></span></a>
@@ -104,9 +115,9 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
     position: absolute;
     z-index: 3;
     inset: 0;
-    padding: 1px 1px 0.7px;
+    padding: 0.7px;
     border-radius: inherit;
-    background: linear-gradient(180deg, rgb(237 220 185 / 82%), rgb(186 158 111 / 74%) 43%, rgb(186 158 111 / 43%) 62%, rgb(168 133 72 / 43%));
+    background: linear-gradient(160deg, #a6987e, #7d735f 65%, #655b4a);
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     mask-composite: exclude;
     pointer-events: none;
@@ -118,8 +129,7 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
   }
 
   .object-card:has([data-object-front]:not([inert]))::after {
-    padding-top: 1.5px;
-    background: linear-gradient(180deg, #26312e, #384138 40%, rgb(186 158 111 / 43%) 62%, rgb(168 133 72 / 43%));
+    background: linear-gradient(180deg, #50544b, #686354 41%, #867a62 62%, #655b4a);
   }
 
   .photo-control, .photo-arrow { opacity: .84; }
@@ -139,6 +149,22 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
     background: linear-gradient(180deg, rgb(10 28 70 / 15%), rgb(10 28 70 / 7%) 60%, rgb(10 28 70 / 12%)), rgb(13 29 56 / 21%);
   }
 
+  .fact-carousel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18px;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .fact-step {
+    min-height: 32px;
+    color: #b6a78b;
+    font: 20px/1 var(--font-accent);
+    cursor: pointer;
+  }
+
+  .fact-step:disabled { visibility: hidden; }
+
   .fact-strip {
     gap: 8px;
     display: flex;
@@ -147,12 +173,34 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
     scroll-snap-type: x proximity;
     scrollbar-width: none;
   }
-  .fact-strip > div { flex: 1 0 max-content; white-space: nowrap; scroll-snap-align: start; }
-  .fact-strip--scroll > div { min-width: max-content; flex: 0 0 29%; scroll-snap-align: start; }
-  .fact-strip dt { font-family: var(--font-legal); }
+  .fact-strip > div {
+    flex: 0 0 37%;
+    min-width: max-content;
+    padding: 6px 9px;
+    position: relative;
+    border-radius: 9px;
+    background: #071814;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+  .fact-strip > div:last-child { flex-basis: max-content; }
+
+  .fact-strip > div::after {
+    position: absolute;
+    inset: 0;
+    padding: 0.7px;
+    border-radius: inherit;
+    background: linear-gradient(145deg, rgb(199 186 160 / 48%), rgb(165 146 110 / 29%));
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    content: '';
+  }
+
+  .fact-strip dt { color: #b7ab93; font-family: var(--font-legal); }
   .fact-strip dd { color: #d2d4cf; }
   .object-facts, [data-object-open] { border-color: rgb(191 178 151 / 42%); }
-  .fact-strip--scroll { cursor: grab; }
+  .fact-strip { cursor: grab; }
   .fact-strip[data-dragging] { scroll-snap-type: none; user-select: none; cursor: grabbing; }
   .fact-strip:focus-visible { outline: 1px solid #ab9c81; outline-offset: 2px; }
   .object-detail-label { color: #cebea0; }

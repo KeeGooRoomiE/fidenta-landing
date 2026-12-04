@@ -33,6 +33,22 @@ export function initPortfolio(root: HTMLElement) {
   }
 
   for (const strip of root.querySelectorAll<HTMLElement>('.fact-strip')) {
+    const next = strip.parentElement!.querySelector<HTMLButtonElement>('[data-fact-step="1"]')!;
+    function syncSteps() {
+      next.disabled = strip.scrollLeft >= strip.scrollWidth - strip.clientWidth - 1;
+    }
+    next.addEventListener('click', () => {
+      const firstLeft = (strip.firstElementChild as HTMLElement).offsetLeft;
+      const target = Array.from(strip.children).find(item =>
+        (item as HTMLElement).offsetLeft - firstLeft > strip.scrollLeft + 1,
+      ) as HTMLElement | undefined;
+      const left = target ? target.offsetLeft - firstLeft : strip.scrollWidth;
+      strip.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    });
+    strip.addEventListener('scroll', syncSteps, { passive: true });
+    new ResizeObserver(syncSteps).observe(strip);
+    syncSteps();
+
     let startX = 0;
     let startScroll = 0;
     strip.addEventListener('pointerdown', event => {
