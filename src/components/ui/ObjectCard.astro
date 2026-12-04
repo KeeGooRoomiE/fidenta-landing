@@ -84,7 +84,7 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
 
   {!projectHref && <div id={id} class="story-card px-5 pb-2.5 pt-5 sm:px-6" data-object-back inert>
     <p class="story-eyebrow text-gold-plate font-body text-xs uppercase">История объекта</p>
-    <h3 class="mt-3 border-b border-[#38604d] pb-4 text-[26px] leading-[1.16] text-fg" tabindex="-1"><span>{storyTitle}</span></h3>
+    <h3 class="mt-3 border-b pb-4 text-[26px] leading-[1.16] text-fg" tabindex="-1"><span>{storyTitle}</span></h3>
     <ol class="story mt-[18px]">
       {story.map(({ title: step, text }, index) => {
         const result = index === story.length - 1 && step === 'Результат';
@@ -105,7 +105,7 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
       })}
     </ol>
     <div class="story-footer mt-auto pt-3">
-      <button type="button" class:list={[ctaClass, 'border-[#38604d]']} data-object-close><span class="text-gold-plate"><span aria-hidden="true">←</span> Вернуться к объекту</span></button>
+      <button type="button" class={ctaClass} data-object-close><span class="object-detail-label"><span aria-hidden="true">←</span> Вернуться к объекту</span></button>
     </div>
   </div>}
 </article>
@@ -117,7 +117,7 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
     inset: 0;
     padding: 0.7px;
     border-radius: inherit;
-    background: linear-gradient(160deg, #a6987e, #7d735f 65%, #655b4a);
+    background: linear-gradient(155deg, #8b826d, #776f5c 60%, #6e6756);
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     mask-composite: exclude;
     pointer-events: none;
@@ -126,10 +126,6 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
 
   .object-card {
     --photo-control-bg: var(--surface-90);
-  }
-
-  .object-card:has([data-object-front]:not([inert]))::after {
-    background: linear-gradient(180deg, #50544b, #686354 41%, #867a62 62%, #655b4a);
   }
 
   .photo-control, .photo-arrow { opacity: .84; }
@@ -204,7 +200,7 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
 
   .fact-strip dt { color: #b7ab93; font-family: var(--font-legal); }
   .fact-strip dd { color: #d2d4cf; }
-  .object-facts, [data-object-open] { border-color: rgb(191 178 151 / 42%); }
+  .object-facts, [data-object-open], [data-object-close], .story-card > h3 { border-color: rgb(191 178 151 / 42%); }
   .fact-strip { cursor: grab; }
   .fact-strip[data-dragging] { scroll-snap-type: none; user-select: none; cursor: grabbing; }
   .fact-strip:focus-visible { outline: 1px solid #ab9c81; outline-offset: 2px; }
