@@ -160,7 +160,20 @@ const info = [
     object-fit: contain;
   }
   @media (min-width: 1024px) {
-    .leaflet-container .fidenta-pin img { width: 30px; }
+    .leaflet-marker-icon.fidenta-pin::before {
+      content: '';
+      position: absolute;
+      inset: -4px -7px;
+      background: #071814;
+      border: 1px solid #9e9277;
+      border-radius: 9px;
+    }
+    .leaflet-container .fidenta-pin img {
+      position: relative;
+      flex: none;
+      width: 40px;
+      max-width: none;
+    }
   }
   /* Подсказка (popup) в цветах сайта */
   .leaflet-popup-content-wrapper {

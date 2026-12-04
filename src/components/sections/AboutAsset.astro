@@ -107,6 +107,10 @@ const cards = [
     line-height: 1.2;
   }
 
+  @media (640px <= width < 1024px) {
+    .about-section :global(.about-heading .text-eyebrow) { font-size: 14px; }
+  }
+
   .about-section :global(.about-heading .text-h2) {
     margin-top: 4px;
     color: var(--color-fg);
@@ -182,7 +186,7 @@ const cards = [
   .about-card {
     min-height: 100px;
     gap: 14px;
-    padding: 12px 16px;
+    padding: 12px 16px 12px 12px;
   }
 
   .about-icon {
@@ -225,7 +229,7 @@ const cards = [
   }
 
   .about-card p {
-    margin-top: 3px;
+    margin-top: 5px;
   }
 
   .about-caption {
@@ -248,7 +252,7 @@ const cards = [
     .about-grid, .about-cards { gap: 10px; }
     .about-figure { display: contents; }
     .about-photo { aspect-ratio: 350 / 190; }
-    .about-card { min-height: 98px; padding: 10px; gap: 11px; }
+    .about-card { min-height: 98px; padding: 10px 10px 10px 8px; gap: 11px; }
     .about-icon { width: 42px; }
     .about-card p { margin-top: 0; }
 
@@ -296,15 +300,14 @@ const cards = [
     .about-card {
       min-height: 120px;
       padding-inline: clamp(18px, 2.78vw, 40px);
+      padding-inline-start: clamp(16px, 1.8vw, 26px);
     }
 
     .about-card:first-child {
       padding-inline-end: clamp(14px, 1.53vw, 22px);
     }
 
-    .about-card:first-child p {
-      line-height: 1;
-    }
+
 
     .about-icon {
       width: 63px;

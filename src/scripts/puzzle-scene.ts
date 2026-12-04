@@ -35,7 +35,7 @@ export function initInvestmentPuzzle(root: HTMLElement) {
   const finishTime = 0.65;
   const finishStarts = leadIn + (pieces.length - 1) * slot + flightTime + labelHold + revealTime;
   const duration = finishStarts + finishTime;
-  const playbackDuration = 7_500;
+  const playbackDuration = 6_000;
   const wheelSpeed = playbackDuration / 5_500;
   const wheelBoostDuration = 280;
   const ease = (p: number) => 1 - (1 - clamp(p)) ** 3;
