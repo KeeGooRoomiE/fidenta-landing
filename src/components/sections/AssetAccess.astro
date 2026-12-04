@@ -107,10 +107,9 @@ const occlusion = (index: number) => index === 2
               <span class="plat-card-heading">Согласования</span>
               <span class="plat-card-heading">Подрядчики</span>
               <span class="plat-card-heading">Инфраструктура</span>
-              <picture class="plat-outline">
-                <source media="(min-width: 1024px)" srcset={`${base}images/investment-puzzle/bridge-desktop.svg`} width="58" height="25" />
-                <img src={`${base}images/investment-puzzle/bridge-mobile.svg`} width="48" height="22" alt="" />
-              </picture>
+              <div class="investment-bridge plat-outline">
+                <img src={`${base}images/header/bridge-asset-3.svg`} width="663" height="296" alt="" />
+              </div>
             </div>
 
             </div>
@@ -380,7 +379,7 @@ const occlusion = (index: number) => index === 2
   .investment-directions span:nth-child(4) { grid-area: infrastructure; }
   .investment-directions span:nth-child(even) { text-align: right; }
 
-  .investment-directions picture {
+  .investment-bridge {
     grid-area: logo;
     display: flex;
     align-items: center;
@@ -389,6 +388,8 @@ const occlusion = (index: number) => index === 2
     min-height: 45px;
     border-radius: 9px;
   }
+
+  .investment-bridge img { width: 48px; height: auto; }
 
   .investment-disclaimer-terms { margin: 5px 4px 0; }
 
@@ -428,7 +429,7 @@ const occlusion = (index: number) => index === 2
     .investment-board figcaption { margin-bottom: 4px; line-height: 1.12; }
     .investment-scene { padding-block: 4px; }
     .investment-directions { min-height: 50px; padding-block: 4px; }
-    .investment-directions picture { min-height: 34px; }
+    .investment-bridge { min-height: 34px; }
     .investment-disclaimer-terms,
     .investment-disclaimer { font-size: 9px; line-height: 1.25; }
   }
@@ -584,12 +585,14 @@ const occlusion = (index: number) => index === 2
       margin-right: 8px;
     }
 
-    .investment-directions picture {
+    .investment-bridge {
       width: 58px;
       min-height: 25px;
     }
 
-    .investment-directions picture::after {
+    .investment-bridge img { width: 100%; }
+
+    .investment-bridge::after {
       display: none;
     }
 
