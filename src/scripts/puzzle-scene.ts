@@ -14,7 +14,6 @@ export function initInvestmentPuzzle(root: HTMLElement) {
   const photo = root.querySelector<SVGSVGElement>('.investment-scene svg')!;
   const replay = root.querySelector<HTMLButtonElement>('[data-puzzle-replay]')!;
   const header = document.querySelector<HTMLElement>('.header-bar');
-  const portfolio = document.getElementById('portfolio');
   const amount = root.querySelector<HTMLElement>('[data-puzzle-amount]')!;
   const count = root.querySelector<HTMLElement>('[data-puzzle-count]')!;
   const percent = root.querySelector<HTMLElement>('[data-puzzle-percent]')!;
@@ -36,28 +35,24 @@ export function initInvestmentPuzzle(root: HTMLElement) {
   const finishTime = 0.65;
   const finishStarts = leadIn + (pieces.length - 1) * slot + flightTime + labelHold + revealTime;
   const duration = finishStarts + finishTime;
-  const scrollDistanceMultiplier = 1.32;
-  const minimumScrollPlayback = 9_000;
-  const replayDuration = 10_000;
+  const playbackDuration = 7_500;
+  const wheelSpeed = playbackDuration / 5_500;
+  const wheelBoostDuration = 280;
   const ease = (p: number) => 1 - (1 - clamp(p)) ** 3;
   const sums = [0];
   for (const piece of pieces) sums.push(sums[sums.length - 1] + piece.amount);
 
   let frame = 0;
   let layoutFrame = 0;
-  let travel = 0;
+  let stickyRunway = 0;
   let progressAnchor: Element = marker;
   let progressStart = 0;
-  let portfolioScale = 0;
-  let furthestProgress = 0;
-  let scrollFrameTime = 0;
   let released = false;
-  let furthestScroll = scrollY;
   let lastCount = -1;
   let lastProgress = -1;
-  let replayFrame = 0;
+  let playbackFrame = 0;
+  let boostUntil = 0;
   let holdingScroll = false;
-  let touchStartY = 0;
 
   root.setAttribute('data-puzzle-ready', '');
 
@@ -109,132 +104,115 @@ export function initInvestmentPuzzle(root: HTMLElement) {
     updateCounter(landed);
   }
 
-  function update(now = performance.now()) {
+  function update() {
     frame = 0;
+    if (reducedMotion.matches) return;
+    if (playbackFrame) {
+      // A navigation link can still move the page while native scrolling is held.
+      if (holdingScroll && (photo.getBoundingClientRect().bottom <= 0 || photo.getBoundingClientRect().top >= innerHeight)) releaseScene();
+      return;
+    }
     if (released) {
       const viewportHeight = viewport.getBoundingClientRect().height || innerHeight;
-      if (reducedMotion.matches || root.getBoundingClientRect().top < viewportHeight) return;
+      if (root.getBoundingClientRect().top < viewportHeight) return;
       released = false;
-      furthestProgress = 0;
       measure(false);
       render(0);
       return;
     }
-    if (travel === 0 || replayFrame) return;
-    const movingBack = furthestScroll - scrollY >= 24;
-    let offset = progressStart - progressAnchor.getBoundingClientRect().top;
+
+    const offset = progressStart - progressAnchor.getBoundingClientRect().top;
+    if (offset < -1) return;
+
     const demoPinned = root.hasAttribute('data-puzzle-demo-motion');
     const pinned = demoPinned || root.hasAttribute('data-puzzle-motion');
     const stage = demoPinned ? demo : pin;
-    const passedStage = stage.getBoundingClientRect().bottom <= (header?.getBoundingClientRect().bottom ?? 0);
-    if ((movingBack && furthestProgress > 0) || (offset >= travel && passedStage && (!pinned || furthestProgress === 0 || holdingScroll))) {
+    if (stage.getBoundingClientRect().bottom <= (header?.getBoundingClientRect().bottom ?? 0) ||
+        (pinned && offset > stickyRunway)) {
       releaseScene();
       return;
     }
-    // Stop native scrolling at the end of the sticky range while the animation catches up.
-    if (pinned && !holdingScroll && offset >= travel - 1) {
-      holdScroll(true);
-      if (offset > travel + 1) window.scrollTo({ top: scrollY - (offset - travel), behavior: 'instant' });
-      offset = travel;
+
+    startPlayback(pinned);
+  }
+
+  function startPlayback(keepViewportStill: boolean, canBoost = true) {
+    cancelAnimationFrame(playbackFrame);
+    boostUntil = 0;
+    holdScroll(keepViewportStill);
+    render(0);
+
+    let elapsed = 0;
+    let previous = performance.now();
+    function step(now: number) {
+      const boostedTime = canBoost ? Math.max(0, Math.min(now, boostUntil) - previous) : 0;
+      elapsed += now - previous + boostedTime * (wheelSpeed - 1);
+      previous = now;
+      const progress = clamp(elapsed / playbackDuration);
+      render(progress);
+      if (progress < 1) playbackFrame = requestAnimationFrame(step);
+      else releaseScene();
     }
-    furthestScroll = Math.max(furthestScroll, scrollY);
-    positionPortfolio(offset);
-    const target = holdingScroll || offset >= travel - 1 ? 1 : clamp(offset / travel);
-    if (target <= furthestProgress) {
-      scrollFrameTime = 0;
-      render(furthestProgress);
-      return;
-    }
-    const elapsed = scrollFrameTime ? Math.min(now - scrollFrameTime, 34) : 0;
-    scrollFrameTime = now;
-    furthestProgress = Math.min(target, furthestProgress + elapsed / minimumScrollPlayback);
-    render(furthestProgress);
-    if (furthestProgress >= 1) releaseScene();
-    else if (furthestProgress < target) scheduleUpdate();
-    else scrollFrameTime = 0;
+    playbackFrame = requestAnimationFrame(step);
   }
 
   function releaseScene() {
     const stage = root.hasAttribute('data-puzzle-demo-motion') ? demo : pin;
-    const anchor = stage.getBoundingClientRect().bottom <= 0 && portfolio ? portfolio : stage;
+    const anchor = stage;
     const anchorTop = anchor.getBoundingClientRect().top;
     released = true;
-    travel = 0;
-    scrollFrameTime = 0;
+    cancelAnimationFrame(playbackFrame);
+    playbackFrame = 0;
     render(1);
     holdScroll(false);
     root.removeAttribute('data-puzzle-motion');
     root.removeAttribute('data-puzzle-demo-motion');
-    portfolio?.style.removeProperty('--portfolio-puzzle-offset');
     const shift = anchor.getBoundingClientRect().top - anchorTop;
     if (Math.abs(shift) >= 1) window.scrollTo({ top: scrollY + shift, behavior: 'instant' });
   }
 
-  function positionPortfolio(offset: number) {
-    if (!portfolio || portfolioScale === 0) return;
-    const remaining = Math.max(0, travel - Math.max(0, offset));
-    portfolio.style.setProperty('--portfolio-puzzle-offset', `${-remaining / portfolioScale}px`);
-  }
-
   function scheduleUpdate() {
-    if (!frame && (travel > 0 || released)) frame = requestAnimationFrame(update);
+    if (!frame) frame = requestAnimationFrame(update);
   }
 
-  function stopReplay() {
-    cancelAnimationFrame(replayFrame);
-    replayFrame = 0;
-    furthestScroll = scrollY;
-  }
-
-  replay.addEventListener('click', () => {
-    if (reducedMotion.matches) return;
-    stopReplay();
-    holdScroll(false);
-    released = false;
-    furthestProgress = 0;
-    scrollFrameTime = 0;
-    measure(false);
-    const pinned = root.hasAttribute('data-puzzle-motion') || root.hasAttribute('data-puzzle-demo-motion');
-    const startScroll = scrollY + progressAnchor.getBoundingClientRect().top - progressStart;
-    const started = performance.now();
-    render(furthestProgress);
-    if (pinned) window.scrollTo({ top: startScroll, behavior: 'instant' });
-    positionPortfolio(0);
-
-    function replayStep(now: number) {
-      const progress = clamp((now - started) / replayDuration);
-      furthestProgress = progress;
-      if (pinned) window.scrollTo({ top: startScroll + progress * travel, behavior: 'instant' });
-      positionPortfolio(progress * travel);
-      render(progress);
-      if (progress < 1) {
-        replayFrame = requestAnimationFrame(replayStep);
-      } else {
-        replayFrame = 0;
-        releaseScene();
+  const copyToggle = root.querySelector<HTMLButtonElement>('[data-investment-copy-toggle]');
+  copyToggle?.addEventListener('click', () => {
+    const copy = copyToggle.parentElement!;
+    const photoTop = photo.getBoundingClientRect().top;
+    const picture = photo.closest<HTMLElement>('.investment-picture')!;
+    const heading = root.querySelector<HTMLElement>('.investment-heading h2')!;
+    const terms = root.querySelector<HTMLElement>('.investment-disclaimer-terms')!;
+    const expanded = copy.toggleAttribute('data-expanded');
+    copyToggle.setAttribute('aria-expanded', String(expanded));
+    copyToggle.textContent = expanded ? 'Свернуть текст' : 'Читать далее';
+    root.style.removeProperty('--investment-expanded-picture-width');
+    if (expanded && phone.matches) {
+      const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+      const available = (viewport.getBoundingClientRect().height || innerHeight) - headerBottom - 16;
+      const overflow = terms.getBoundingClientRect().bottom - heading.getBoundingClientRect().top - available;
+      const bounds = picture.getBoundingClientRect();
+      if (overflow > 0 && bounds.height > 0) {
+        const scale = Math.max(0.65, (bounds.height - overflow) / bounds.height);
+        root.style.setProperty('--investment-expanded-picture-width', `${scale * 100}%`);
       }
+      window.scrollBy({ top: heading.getBoundingClientRect().top - headerBottom - 8, behavior: 'instant' });
     }
-
-    replayFrame = requestAnimationFrame(replayStep);
+    // During playback, keep the visible puzzle in place even if the intro above changes height.
+    if (playbackFrame && holdingScroll && !(expanded && phone.matches)) {
+      const shift = photo.getBoundingClientRect().top - photoTop;
+      if (Math.abs(shift) >= 1) window.scrollTo({ top: scrollY + shift, behavior: 'instant' });
+    } else {
+      scheduleMeasure();
+    }
   });
 
-  function interruptReplay() {
-    if (replayFrame) {
-      stopReplay();
-      scheduleUpdate();
-    }
-  }
+  replay.addEventListener('click', () => {
+    if (!reducedMotion.matches) startPlayback(true, false);
+  });
 
   function measure(sync = true) {
-    lastProgress = -1;
-    furthestScroll = scrollY;
-    portfolioScale = 0;
-    portfolio?.style.removeProperty('--portfolio-puzzle-offset');
-    const wide = desktop.matches;
     if (reducedMotion.matches) {
-      stopReplay();
-      holdScroll(false);
-      travel = 0;
+      releaseScene();
       root.removeAttribute('data-puzzle-motion');
       root.removeAttribute('data-puzzle-demo-motion');
       root.removeAttribute('data-puzzle-demo-layout');
@@ -246,7 +224,9 @@ export function initInvestmentPuzzle(root: HTMLElement) {
       render(1);
       return;
     }
-    if (released) return;
+    if (released || playbackFrame) return;
+    lastProgress = -1;
+    const wide = desktop.matches;
     root.removeAttribute('data-puzzle-tight');
 
     root.removeAttribute('data-puzzle-demo-layout');
@@ -275,43 +255,31 @@ export function initInvestmentPuzzle(root: HTMLElement) {
         root.removeAttribute('data-puzzle-demo-motion');
         progressAnchor = demoOnly ? demoMarker : photo;
         progressStart = demoOnly ? availableTop : viewportHeight - 24;
-        travel = Math.max(1, demoOnly ? availableHeight * 0.65 : progressStart - availableTop);
         if (sync) update();
         return;
       }
     }
     progressAnchor = demoOnly ? demoMarker : marker;
-    progressStart = availableTop;
-    // A taller free area under the pinned scene needs a shorter handoff to the next section.
     const freeSpace = Math.max(0, availableHeight - stage.getBoundingClientRect().height);
-    const baseTravel = Math.max(viewportHeight * 0.55, viewportHeight * (wide ? 0.95 : 1.55) - freeSpace);
-    travel = baseTravel * scrollDistanceMultiplier;
-    root.style.setProperty('--investment-pin', `${availableTop / scale}px`);
-    root.style.setProperty('--investment-scroll', `${travel / scale}px`);
+    progressStart = availableTop + (wide ? freeSpace / 2 : 0);
+    // Absorb the wheel delta that brings the section into view without scrolling it backwards.
+    stickyRunway = viewportHeight * 0.9;
+    root.style.setProperty('--investment-pin', `${progressStart / scale}px`);
+    root.style.setProperty('--investment-scroll', `${stickyRunway / scale}px`);
     root.toggleAttribute('data-puzzle-motion', !demoOnly);
     root.toggleAttribute('data-puzzle-demo-motion', demoOnly);
-    if (!demoOnly && portfolio && portfolio.offsetWidth && freeSpace >= (wide ? 34 : 68)) {
-      portfolioScale = portfolio.getBoundingClientRect().width / portfolio.offsetWidth;
+    if (sync) {
+      render(0);
+      update();
     }
-    if (sync) update();
   }
 
   addEventListener('scroll', scheduleUpdate, { passive: true });
   addEventListener('wheel', (event) => {
-    interruptReplay();
-    if (holdingScroll && event.deltaY < -2 && !event.ctrlKey) releaseScene();
-  }, { passive: true });
-  addEventListener('touchstart', (event) => {
-    interruptReplay();
-    touchStartY = event.touches[0].clientY;
-  }, { passive: true });
-  addEventListener('touchmove', (event) => {
-    if (holdingScroll && event.touches.length === 1 && event.touches[0].clientY - touchStartY > 16) releaseScene();
-  }, { passive: true });
-  addEventListener('keydown', (event) => {
-    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) interruptReplay();
-    if (holdingScroll && (['ArrowUp', 'PageUp', 'Home'].includes(event.key) || (event.key === ' ' && event.shiftKey))) releaseScene();
-  });
+    if (!holdingScroll || event.ctrlKey) return;
+    if (event.cancelable) event.preventDefault();
+    if (event.deltaY > 0) boostUntil = performance.now() + wheelBoostDuration;
+  }, { passive: false });
   function scheduleMeasure() {
     if (layoutFrame) return;
     layoutFrame = requestAnimationFrame(() => {

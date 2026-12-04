@@ -10,7 +10,7 @@ const occlusion = (index: number) => index === 2
 
 <section id="asset" class="asset-puzzle" data-investment-puzzle aria-labelledby="investment-title">
   <div class="investment-viewport" data-puzzle-viewport aria-hidden="true"></div>
-  <div class="investment-container">
+  <div class="investment-container container-page">
     <div data-puzzle-marker aria-hidden="true"></div>
     <div class="investment-stage" data-puzzle-pin>
       <div class="investment-heading">
@@ -22,8 +22,12 @@ const occlusion = (index: number) => index === 2
 
       <div class="investment-grid">
         <div class="investment-copy">
-          <p>Фидента объединяет участников вокруг проектов коммерческой недвижимости. Каждая доля становится частью общего капитала, необходимого для реализации проекта</p>
-          <p>Капитал направляют в торговые помещения, склады, сервисные и другие коммерческие объекты с потенциалом арендного дохода и роста стоимости. Для нас недвижимость — долгосрочный актив. Её ценность раскрывают грамотное использование, профессиональное управление и развитие</p>
+          <p>Фидента объединяет участников вокруг проектов коммерческой недвижимости. На примере логистического комплекса показываем, как из отдельных долей складывается общий капитал</p>
+          <div class="investment-copy-details" id="investment-copy-details">
+            <p>Каждая доля составляет часть общего капитала, необходимого <span class="investment-copy-phrase">для реализации проекта</span></p>
+            <p>Капитал направляют в торговые помещения, склады, сервисные и другие коммерческие объекты с потенциалом арендного дохода и роста стоимости. <span class="investment-copy-phrase">Для нас</span> недвижимость — долгосрочный актив. <span class="investment-copy-phrase">Её ценность</span> раскрывают грамотное использование, профессиональное управление и развитие</p>
+          </div>
+          <button type="button" class="investment-copy-toggle" data-investment-copy-toggle aria-controls="investment-copy-details" aria-expanded="false">Читать далее</button>
         </div>
 
         <div class="investment-demo-track">
@@ -136,7 +140,7 @@ const occlusion = (index: number) => index === 2
     --puzzle-background: var(--color-investment-surface);
     --puzzle-edge: rgba(255, 241, 217, 0.6);
     --investment-gold: linear-gradient(177deg, rgba(255, 241, 217, 0.87) 25.714%, rgba(168, 133, 72, 0.87) 120.56%);
-    --investment-label-plat: linear-gradient(155deg, #d0bc97, #bfaa82);
+    --investment-control-color: #d3c3a5;
     padding-block: 20px 56px;
     color: var(--color-fg);
     background: linear-gradient(to bottom, var(--puzzle-background) calc(100% - 56px), color-mix(in srgb, var(--puzzle-background), var(--color-canvas)) calc(100% - 34px), var(--color-canvas)), var(--color-canvas);
@@ -155,9 +159,15 @@ const occlusion = (index: number) => index === 2
   }
 
   .investment-container {
-    width: calc(100% - 40px);
-    max-width: 1280px;
-    margin-inline: auto;
+    padding-inline: calc(1.5rem * var(--desktop-reference-zoom, 1));
+  }
+
+  @media (1440px <= width < 1600px) {
+    .investment-container { max-width: calc(70rem * var(--desktop-reference-zoom, 1)); }
+  }
+
+  @media (min-width: 1600px) {
+    .investment-container { max-width: calc(80rem * var(--desktop-reference-zoom, 1)); }
   }
 
   .investment-heading {
@@ -247,7 +257,41 @@ const occlusion = (index: number) => index === 2
     line-height: 1.23;
   }
 
-  .investment-copy > p + p { margin-top: 0.4em; }
+  .investment-copy-details p { margin-top: 0.4em; }
+  .investment-copy-toggle { display: none; }
+
+  @media (width < 640px) {
+    .investment-copy-phrase { white-space: nowrap; }
+    :is([data-puzzle-motion], [data-puzzle-demo-motion]) .investment-stage:has(.investment-copy[data-expanded])
+      :is(.investment-eyebrow, .investment-directions, .investment-disclaimer) {
+      display: none;
+    }
+    .investment-stage:has(.investment-copy[data-expanded]) .investment-picture {
+      width: var(--investment-expanded-picture-width, 100%);
+      margin-inline: auto;
+    }
+  }
+
+  @media (width < 640px) {
+    [data-puzzle-ready] .investment-copy-toggle {
+      display: inline-block;
+      margin-top: 0.35em;
+      color: var(--investment-control-color);
+      background: transparent;
+      font: inherit;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      cursor: pointer;
+    }
+
+    [data-puzzle-ready] .investment-copy:not([data-expanded]) .investment-copy-details {
+      display: none;
+    }
+  }
+
+  @media (1024px <= width < 1440px) {
+    .investment-copy { font-size: 14px; }
+  }
 
   .investment-capital {
     display: grid;
@@ -260,7 +304,7 @@ const occlusion = (index: number) => index === 2
   }
 
   .investment-capital-label {
-    --plat-text-fill: var(--investment-label-plat);
+    color: var(--investment-control-color);
     font-size: clamp(16px, 4.4vw, 18px);
     line-height: 1.15;
   }
@@ -357,7 +401,6 @@ const occlusion = (index: number) => index === 2
   }
 
   .investment-directions {
-    --plat-text-fill: var(--investment-label-plat);
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -368,7 +411,7 @@ const occlusion = (index: number) => index === 2
     padding: 9px 12px;
     border-radius: 9px;
     background: var(--surface-60);
-    color: #ebd6b0;
+    color: var(--investment-control-color);
     font-size: clamp(14px, 3.8vw, 16px);
     line-height: 1.16;
   }
@@ -478,10 +521,6 @@ const occlusion = (index: number) => index === 2
       scroll-margin-top: 112px;
     }
 
-    .investment-container {
-      width: calc(100% - 2 * clamp(32px, 5.556%, 80px));
-    }
-
     .investment-heading {
       margin-bottom: clamp(26px, 3.3vw, 48px);
       padding-top: 0;
@@ -546,11 +585,12 @@ const occlusion = (index: number) => index === 2
 
     .investment-visual {
       grid-area: 1 / 2 / 4;
+      align-self: stretch;
       display: flex;
       flex-direction: column;
       gap: 5px;
     }
-    .investment-visual > .investment-directions { align-self: stretch; }
+    .investment-visual > .investment-directions { align-self: stretch; margin-top: auto; }
     .investment-board {
       width: 100%;
       align-self: start;
