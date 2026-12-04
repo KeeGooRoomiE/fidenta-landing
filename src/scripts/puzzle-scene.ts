@@ -53,6 +53,7 @@ export function initInvestmentPuzzle(root: HTMLElement) {
   let playbackFrame = 0;
   let boostUntil = 0;
   let holdingScroll = false;
+  let automaticPlayback = false;
 
   root.setAttribute('data-puzzle-ready', '');
 
@@ -139,6 +140,7 @@ export function initInvestmentPuzzle(root: HTMLElement) {
   function startPlayback(keepViewportStill: boolean, canBoost = true) {
     cancelAnimationFrame(playbackFrame);
     boostUntil = 0;
+    automaticPlayback = canBoost;
     holdScroll(keepViewportStill);
     render(0);
 
@@ -224,7 +226,8 @@ export function initInvestmentPuzzle(root: HTMLElement) {
       render(1);
       return;
     }
-    if (released || playbackFrame) return;
+    const resizingPinnedPlayback = Boolean(playbackFrame && automaticPlayback && holdingScroll);
+    if (released || (playbackFrame && !resizingPinnedPlayback)) return;
     lastProgress = -1;
     const wide = desktop.matches;
     root.removeAttribute('data-puzzle-tight');
@@ -255,7 +258,8 @@ export function initInvestmentPuzzle(root: HTMLElement) {
         root.removeAttribute('data-puzzle-demo-motion');
         progressAnchor = demoOnly ? demoMarker : photo;
         progressStart = demoOnly ? availableTop : viewportHeight - 24;
-        if (sync) update();
+        if (resizingPinnedPlayback) holdScroll(false);
+        else if (sync) update();
         return;
       }
     }
@@ -268,7 +272,10 @@ export function initInvestmentPuzzle(root: HTMLElement) {
     root.style.setProperty('--investment-scroll', `${stickyRunway / scale}px`);
     root.toggleAttribute('data-puzzle-motion', !demoOnly);
     root.toggleAttribute('data-puzzle-demo-motion', demoOnly);
-    if (sync) {
+    if (resizingPinnedPlayback) {
+      const shift = progressAnchor.getBoundingClientRect().top - progressStart;
+      if (Math.abs(shift) >= 1) window.scrollBy({ top: shift, behavior: 'instant' });
+    } else if (sync) {
       render(0);
       update();
     }
@@ -281,14 +288,18 @@ export function initInvestmentPuzzle(root: HTMLElement) {
     if (event.deltaY > 0) boostUntil = performance.now() + wheelBoostDuration;
   }, { passive: false });
   function scheduleMeasure() {
-    if (layoutFrame) return;
+    if (layoutFrame || playbackFrame) return;
     layoutFrame = requestAnimationFrame(() => {
       layoutFrame = 0;
       measure();
     });
   }
 
-  reducedMotion.addEventListener('change', scheduleMeasure);
+  addEventListener('resize', () => {
+    if (playbackFrame) measure(false);
+    else scheduleMeasure();
+  });
+  reducedMotion.addEventListener('change', () => measure());
   const layout = new ResizeObserver(scheduleMeasure);
   layout.observe(viewport);
   layout.observe(pin);

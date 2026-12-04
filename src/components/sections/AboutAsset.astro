@@ -91,9 +91,15 @@ const cards = [
   }
 
   .about-section :global(.container-page) {
-    width: calc(100% - 2 * clamp(20px, 5.556%, 80px));
-    max-width: 1280px;
-    padding-inline: 0;
+    padding-inline: calc(1.5rem * var(--desktop-reference-zoom, 1));
+  }
+
+  @media (1440px <= width < 1600px) {
+    .about-section :global(.container-page) { max-width: calc(70rem * var(--desktop-reference-zoom, 1)); }
+  }
+
+  @media (min-width: 1600px) {
+    .about-section :global(.container-page) { max-width: calc(80rem * var(--desktop-reference-zoom, 1)); }
   }
 
   .about-section :global(.about-heading .text-eyebrow) {
@@ -267,14 +273,6 @@ const cards = [
   }
 
   @media (min-width: 1024px) {
-    .about-section :global(.container-page) {
-      width: calc(100% - 2 * clamp(32px, 5.556%, 80px));
-    }
-
-    .about-section :global(.about-heading) {
-      margin-inline-start: 10px;
-    }
-
     .about-grid {
       grid-template-columns: minmax(0, 466fr) minmax(0, 800fr);
       gap: 14px;

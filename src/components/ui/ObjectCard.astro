@@ -157,6 +157,7 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
   }
 
   .fact-step {
+    text-align: left;
     min-height: 32px;
     color: #b6a78b;
     font: 20px/1 var(--font-accent);
@@ -183,6 +184,10 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
     white-space: nowrap;
     scroll-snap-align: start;
   }
+  @media (width < 640px) {
+    .fact-strip > div { flex-basis: 28%; }
+  }
+
   .fact-strip > div:last-child { flex-basis: max-content; }
 
   .fact-strip > div::after {

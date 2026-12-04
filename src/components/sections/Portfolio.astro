@@ -185,10 +185,6 @@ const additionalObjects = [desktopOnlyObjects[0], ...objects.slice(featuredObjec
 
 <style>
   #portfolio { padding-top: calc(clamp(38px, 5vw, 64px) + 8px); }
-  @media (640px <= width < 1024px) {
-    #portfolio > :global(.container-page) { max-width: 680px; }
-  }
-
   .portfolio-title-accent { --plat-text-fill: var(--gradient-plat-heading); }
 
   .portfolio-toggle { width: min(100%, 300px); }

@@ -109,7 +109,7 @@
   html {
     color-scheme: only dark;
     scroll-behavior: smooth;
-    scrollbar-gutter: stable;
+    scrollbar-width: none;
   }
 
   html[data-investment-scroll-hold] {
