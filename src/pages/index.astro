@@ -43,3 +43,19 @@ import Footer from '../components/sections/Footer.astro';
   {/* Fixed-бар внизу экрана, независим от разметки любой секции */}
   <CookieBanner />
 </Layout>
+
+<style>
+  /* Общий тон на стыках. Подсветка затухает внутри каждой секции. */
+  #top :global(#portfolio) {
+    background: radial-gradient(ellipse 75% 47% at 24% 48%, rgb(181 164 129 / 5%), transparent), var(--color-canvas);
+  }
+
+  #top :global(#comparison), #top :global(#faq), #top :global(#cta) {
+    background: radial-gradient(ellipse 85% 43% at var(--light-x, 30%) 50%, rgb(175 160 127 / 5%), transparent),
+      linear-gradient(var(--section-start, #071f18), #071f18 25%, #071f18 75%, var(--section-end, #071f18));
+  }
+
+  #top :global(#comparison) { --section-start: #061e16; }
+  #top :global(#faq) { --light-x: 72%; }
+  #top :global(#cta) { --section-end: var(--color-canvas); }
+</style>

@@ -7,7 +7,7 @@ const cards = [
   },
   {
     title: 'Что делает Фидента',
-    description: 'Подбираем объект, оцениваем затраты. Работы, расчёты и документы берём на себя',
+    description: 'Подбираем объект, оцениваем затраты. Работы, подрядчиков и\u00a0документы берём на\u00a0себя',
   },
 ];
 ---
@@ -261,6 +261,8 @@ const cards = [
     gap: 8px;
     padding-right: 22px;
   }
+
+  .hero-card:nth-child(2) p { text-wrap: balance; }
 
   .hero-card:not(.hero-news) h2 {
     font-size: clamp(18px, 1.4vw, 20px);
