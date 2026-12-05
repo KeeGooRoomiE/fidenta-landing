@@ -2,12 +2,12 @@
 const assets = `${import.meta.env.BASE_URL}images/hero/`;
 const cards = [
   {
-    title: 'Реальные объекты',
-    description: 'Коммерческая недвижимость: действующие объекты, реконструкция, управление и развитие',
+    title: 'Действующие объекты',
+    description: 'Коммерческая недвижимость: реконструкция, сдача в аренду, управление и развитие объектов',
   },
   {
     title: 'Что делает Фидента',
-    description: 'Подбираем объект, оцениваем затраты, организуем работы и ведём расчёты с арендаторами',
+    description: 'Подбираем объект, оцениваем затраты. Работы, расчёты и документы берём на себя',
   },
 ];
 ---
@@ -35,8 +35,8 @@ const cards = [
       </h1>
 
       <p class="hero-intro">
-        <span><span>Помогаем инвесторам</span> <span>выбрать объект</span> <span>и оценить расходы до сделки</span></span>
-        <span><span>Собственникам — найти арендаторов</span> <span>и организовать обслуживание здания</span></span>
+        <span>Помогаем инвесторам выбрать объект и&nbsp;оценить расходы до&nbsp;сделки</span>
+        <span>Собственникам — найти арендаторов и&nbsp;организовать обслуживание здания</span>
       </p>
     </div>
 
@@ -169,7 +169,8 @@ const cards = [
     color: var(--color-copy);
   }
 
-  .hero-intro > span > span { display: inline-block; max-width: 100%; }
+  .hero-intro > span { text-wrap: balance; }
+  .hero-intro > span + span { margin-top: 0.3em; }
 
   .hero-project-note {
     max-width: 58ch;
@@ -261,6 +262,21 @@ const cards = [
     padding-right: 22px;
   }
 
+  .hero-card:not(.hero-news) h2 {
+    font-size: clamp(18px, 1.4vw, 20px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .hero-card:not(.hero-news) p {
+    margin-top: 5px;
+    line-height: 1.2;
+  }
+
+  @media (max-width: 639px) {
+    .hero-card:not(.hero-news) p { line-height: 1; }
+  }
+
   .hero-news > a {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -291,7 +307,10 @@ const cards = [
     .hero-news > a { row-gap: 5px; }
     .hero-news p { grid-column: 1; grid-row: 2; margin-top: 0; }
   }
-  @media (640px <= width < 1024px) { .channel-plane { width: 24px; height: 24px; align-self: end; } }
+  @media (min-width: 640px) {
+    .channel-plane { display: none; }
+    .channel-desktop { display: block; grid-column: 2; grid-row: 2; align-self: end; width: 35px; height: auto; }
+  }
   @media (max-width: 420px) { .hero-news .channel-detail { display: none; } }
 
   @media (width < 640px) {
@@ -419,8 +438,7 @@ const cards = [
       margin-top: 10px;
     }
 
-    .channel-plane { display: none; }
-    .channel-desktop { display: block; grid-column: 2; grid-row: 2; align-self: end; width: 35px; height: auto; }
+
     .hero-news p { grid-column: 1; grid-row: 2; }
     .hero-news {
       grid-column: auto;
