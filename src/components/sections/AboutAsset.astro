@@ -63,7 +63,7 @@ const cards = [
         <li class="about-card plat-outline">
           <span class:list={['about-icon', { 'about-icon--bridge': icon === 'bridge.svg' }]}>
             <img
-              src={`${base}icons/about/${icon}`}
+              src={icon === 'bridge.svg' ? `${base}images/header/bridge-asset-3.svg` : `${base}icons/about/${icon}`}
               width={icon === 'bridge.svg' ? 58 : 63}
               height={icon === 'bridge.svg' ? 28 : 58}
               alt=""
@@ -166,6 +166,7 @@ const cards = [
   }
 
   .about-photo img {
+    filter: brightness(.94);
     position: absolute;
     inset: 0;
     width: 100%;

@@ -202,7 +202,7 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
     content: '';
   }
 
-  .fact-strip dt { color: #b7ab93; font-family: var(--font-legal); }
+  .fact-strip dt { color: #bfb299; font-family: var(--font-legal); }
   .fact-strip dd { color: #d2d4cf; }
   .object-facts, [data-object-open], [data-object-close], .story-card > h3 { border-color: rgb(191 178 151 / 42%); }
   .fact-strip { cursor: grab; }
@@ -316,7 +316,7 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
 
   .story-result { padding-block: 12px; min-height: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; }
 
-  .story-result > p + p { block-size: 3lh; overflow: auto; }
+  .story-result > p + p { min-block-size: 3lh; }
 
   .story-eyebrow {
     --plat-text-fill: var(--gradient-gold);
@@ -336,7 +336,7 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
   }
 
   .story-card h3 > span { display: block; min-height: var(--story-title-height, 0px); }
-  .story:has(.story-result) li:not(:last-child) > p { block-size: 3lh; overflow: auto; }
+  .story:has(.story-result) li:not(:last-child) > p { min-block-size: 3lh; }
 
   .story-card:has(.story-result) {
     padding-top: 14px;

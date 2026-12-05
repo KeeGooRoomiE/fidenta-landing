@@ -36,7 +36,7 @@ const base = import.meta.env.BASE_URL;
           <article class="stage-detail font-accent" data-cooperation-detail>
             <div class="stage-card">
               <p class="text-xs uppercase tracking-wider text-sand">{phase}</p>
-              <h3 class="mt-1.5 text-2xl text-fg md:text-3xl">{title}</h3>
+              <h3 class="mt-1.5 text-fg">{title}</h3>
               <p class="stage-description leading-snug text-card-copy">{description}</p>
             </div>
           </article>
@@ -167,10 +167,12 @@ const base = import.meta.env.BASE_URL;
   }
   .stage-track:focus-visible { outline: 1px solid #ad9c79; outline-offset: -1px; border-radius: 12px; }
   .stage-track[data-dragging] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
-  .stage-detail { scroll-snap-align: center; min-width: 0; }
+  .stage-detail { display: grid; scroll-snap-align: center; min-width: 0; }
+  .stage-detail::before, .stage-card { grid-area: 1 / 1; }
+  .stage-detail::before { content: ''; width: 100%; aspect-ratio: 10 / 9; align-self: start; }
+  .stage-card h3 { font-size: clamp(21px, 2vw, 24px); line-height: 1.12; }
   .stage-card {
-    min-height: 100%;
-    aspect-ratio: 10 / 9;
+    min-width: 0;
     padding: 18px;
     border-radius: 12px;
     overflow-wrap: anywhere;
