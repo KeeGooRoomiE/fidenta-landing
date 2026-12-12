@@ -1,0 +1,38 @@
+services:
+  cta:
+    image: fidenta/cta:${FIDENTA_RELEASE_TAG:-local}
+    build: ./cta-bot-tg
+    env_file: ${FIDENTA_CTA_ENV:-/etc/fidenta/cta.env}
+    ports:
+      - "127.0.0.1:18080:8000"
+    volumes:
+      - cta-data:/data
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/healthz', timeout=2).close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  site:
+    image: fidenta/site:${FIDENTA_RELEASE_TAG:-local}
+    build:
+      context: .
+      args:
+        ASTRO_SITE_URL: ${ASTRO_SITE_URL:-}
+    ports:
+      - "127.0.0.1:18081:8080"
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  cta-data:

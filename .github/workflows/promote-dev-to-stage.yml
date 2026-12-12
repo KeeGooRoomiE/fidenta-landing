@@ -4,15 +4,7 @@
 # Что делает:
 #   1. Сливает ветку dev в stage (merge --no-ff — всегда явный коммит продвижения)
 #   2. Пушит stage
-#   3. Запускает деплой stage (через workflow_dispatch воркфлоу Deploy)
-#   4. Шлёт уведомление в Telegram о продвижении
-#
-# ВАЖНО (две особенности GitHub Actions):
-#   - Кнопка «Run workflow» появляется, только если ЭТОТ файл на ДЕФОЛТНОЙ ветке репо.
-#   - push, сделанный GITHUB_TOKEN, НЕ запускает воркфлоу автоматически, поэтому деплой
-#     запускается явно командой `gh workflow run` (для неё deploy.yml тоже должен быть
-#     на дефолтной ветке).
-#   Рекомендация: сделать дефолтной веткой `dev` — тогда всё работает без PAT.
+#   3. Шлёт уведомление в Telegram о продвижении
 
 name: "Promote: dev → stage"
 
@@ -26,7 +18,6 @@ concurrency:
 
 permissions:
   contents: write # push в stage
-  actions: write  # запуск воркфлоу Deploy
 
 jobs:
   promote:
@@ -64,16 +55,6 @@ jobs:
       - name: Запушить stage
         run: git push origin stage
 
-      # Явно запускаем деплой stage. GITHUB_TOKEN не триггерит деплой автоматически,
-      # поэтому вызываем его через workflow_dispatch. Не критично, если не удастся —
-      # деплой всегда можно запустить вручную.
-      - name: Запустить деплой stage
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh workflow run deploy.yml --ref stage \
-            || echo "::warning::Не удалось запустить Deploy автоматически. Запусти вручную: Actions → Deploy → Run workflow (ветка stage)."
-
       # Уведомление о продвижении. if: always() — сообщаем и об успехе, и об ошибке.
       - name: Уведомление в Telegram
         if: always()
@@ -90,7 +71,7 @@ jobs:
           fi
 
           if [ "$JOB_STATUS" = "success" ]; then
-            TEXT=$(printf '🔀 Продвижение: dev → stage\n\n✅ stage обновлён кодом из dev, запущен деплой.\n🌐 https://keegooroomie.github.io/fidenta-landing/stage/\n👤 Запустил: %s' "$ACTOR")
+            TEXT=$(printf '🔀 Продвижение: dev → stage\n\n✅ stage обновлён кодом из dev.\n👤 Запустил: %s' "$ACTOR")
           else
             TEXT=$(printf '🔀 Продвижение: dev → stage\n\n❌ Не выполнено — проверь логи.\nВозможные причины: конфликт слияния или нет ветки stage.\n👤 %s\n📋 %s' "$ACTOR" "$RUN_URL")
           fi
