@@ -1,0 +1,726 @@
+---
+import { craneCables, craneMetal, pieces, sceneHeight, sceneWidth, sky, totalMln } from '../../data/investment-puzzle';
+
+const base = import.meta.env.BASE_URL;
+const foregroundPieces = pieces.slice(0, 3);
+const occlusion = (index: number) => index === 2
+  ? 'url(#investment-crane-occlusion)'
+  : index >= 3 ? 'url(#investment-background-occlusion)' : undefined;
+---
+
+<section id="asset" class="asset-puzzle" data-investment-puzzle aria-labelledby="investment-title">
+  <div class="investment-viewport" data-puzzle-viewport aria-hidden="true"></div>
+  <div class="investment-container container-page">
+    <div data-puzzle-marker aria-hidden="true"></div>
+    <div class="investment-stage" data-puzzle-pin>
+      <div class="investment-heading">
+        <p class="investment-eyebrow"><span class="text-gold-plate">Инвестиции в недвижимость</span></p>
+        <h2 id="investment-title" class="text-h2">
+          Приобрести недостаточно <span class="text-gold-plate">Важно развивать</span>
+        </h2>
+      </div>
+
+      <div class="investment-grid">
+        <div class="investment-copy">
+          <p>Фидента объединяет участников вокруг проектов коммерческой недвижимости. На примере логистического комплекса показываем, как из отдельных долей складывается общий капитал</p>
+          <div class="investment-copy-details" id="investment-copy-details">
+            <p>Каждая доля составляет часть общего капитала, необходимого <span class="investment-copy-phrase">для реализации проекта</span>. Капитал направляют в торговые помещения, склады, сервисные и другие коммерческие объекты с потенциалом арендного дохода и роста стоимости. <span class="investment-copy-phrase">Для нас</span> недвижимость — долгосрочный актив. <span class="investment-copy-phrase">Её ценность</span> раскрывают грамотное использование, профессиональное управление и развитие</p>
+          </div>
+          <button type="button" class="investment-copy-toggle" data-investment-copy-toggle aria-controls="investment-copy-details" aria-expanded="false">Читать далее</button>
+        </div>
+
+        <div class="investment-demo-track">
+          <div data-puzzle-demo-marker aria-hidden="true"></div>
+          <div class="investment-demo" data-puzzle-demo>
+            <div class="investment-capital">
+              <p class="plat-card-heading investment-capital-label">Объединение капитала</p>
+              <div class="investment-amount">
+                <span><span data-puzzle-amount>{totalMln}</span> млн ₽</span>
+                <span>из {totalMln} млн ₽</span>
+              </div>
+              <div class="investment-count">
+                <span><span data-puzzle-count>{pieces.length}</span> из {pieces.length} долей</span>
+                <span class="text-gold-plate" data-puzzle-percent>100%</span>
+              </div>
+              <div class="investment-progress" role="progressbar" aria-label="Объединение капитала" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-puzzle-progress>
+                <span data-puzzle-bar></span>
+              </div>
+              <p class="investment-phase" data-puzzle-phase>Сбор долей завершён · этап управления</p>
+            </div>
+
+            <div class="investment-visual">
+            <figure class="investment-board">
+              <figcaption>Логистический комплекс</figcaption>
+              <div class="investment-scene plat-outline">
+                <div class="investment-picture">
+                  <svg viewBox={`0 0 ${sceneWidth} ${sceneHeight}`} role="img" aria-label="Логистический комплекс: кран, контейнеры, грузовики и склад">
+                    <defs>
+                      <image id="investment-image" href={`${base}images/investment-puzzle.webp`} width={sceneWidth} height={sceneHeight} />
+                      <filter id="investment-monochrome" color-interpolation-filters="sRGB">
+                        <feColorMatrix type="saturate" values="0" />
+                      </filter>
+                      <mask id="investment-sky" maskUnits="userSpaceOnUse" x="0" y="0" width={sceneWidth} height={sceneHeight}>
+                        <path d={sky} fill="white" />
+                        {craneMetal.map((path) => <path d={path} fill="black" />)}
+                        <path d={craneCables} fill="none" stroke="black" stroke-width="2" />
+                      </mask>
+                      <mask id="investment-background-occlusion" maskUnits="userSpaceOnUse" x="0" y="0" width={sceneWidth} height={sceneHeight}>
+                        <rect width={sceneWidth} height={sceneHeight} fill="white" />
+                        {foregroundPieces.map(({ path }) => <path d={path} fill="black" />)}
+                      </mask>
+                      <mask id="investment-crane-occlusion" maskUnits="userSpaceOnUse" x="0" y="0" width={sceneWidth} height={sceneHeight}>
+                        <rect width={sceneWidth} height={sceneHeight} fill="white" />
+                        <path d={pieces[1].path} fill="black" />
+                      </mask>
+                      {pieces.map(({ id, path }) => (
+                        <clipPath id={`investment-piece-${id}`}><path d={path} /></clipPath>
+                      ))}
+                    </defs>
+  
+                    <g class="investment-animated-art">
+                      <use href="#investment-image" filter="url(#investment-monochrome)" />
+                      <use data-puzzle-sky href="#investment-image" mask="url(#investment-sky)" />
+                      {pieces.map(({ id }, index) => (
+                        <g data-puzzle-reveal opacity="0" mask={occlusion(index)}>
+                          <use href="#investment-image" clip-path={`url(#investment-piece-${id})`} />
+                        </g>
+                      ))}
+                      {pieces.map(({ id, path, amount, center }, index) => (
+                        <g data-puzzle-flight display="none">
+                          <g mask={occlusion(index)}>
+                            <use href="#investment-image" clip-path={`url(#investment-piece-${id})`} />
+                            <path d={path} fill="none" stroke="#e1bf80" stroke-width="3" stroke-linejoin="round" />
+                          </g>
+                          <text x={center[0]} y={center[1]} text-anchor="middle" dominant-baseline="central" class="investment-flight-label" data-piece={id}>+{amount} млн ₽</text>
+                        </g>
+                      ))}
+                    </g>
+                    <use data-puzzle-final href="#investment-image" />
+                  </svg>
+                  <button class="investment-replay" type="button" data-puzzle-replay aria-label="Собрать пазл ещё раз">
+                    <span>Собрать ещё раз</span>
+                  </button>
+                </div>
+              </div>
+              <p class="investment-disclaimer-terms">Форма участия, имущественные права и условия получения дохода определяются индивидуально для каждого проекта</p>
+            </figure>
+
+            <div class="investment-directions plat-outline">
+              <span class="plat-card-heading">Арендаторы</span>
+              <span class="plat-card-heading">Согласования</span>
+              <span class="plat-card-heading">Подрядчики</span>
+              <span class="plat-card-heading">Инфраструктура</span>
+              <div class="investment-bridge plat-outline">
+                <img src={`${base}images/header/bridge-asset-3.svg`} width="663" height="296" alt="" />
+              </div>
+            </div>
+
+            </div>
+
+            <div class="investment-disclaimer">
+              <p><span class="investment-disclaimer-desktop">Представлена условная модель объединения капитала и формирования долей объекта. Демонстрация не является сбором средств или предложением участия в конкретном проекте. Все суммы, параметры и изображение объекта приведены исключительно для иллюстрации</span><span class="investment-disclaimer-mobile">Демонстрация принципа, не сбор средств и не предложение конкретного проекта. Суммы условные. Изображение — концепция</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="investment-scroll-space" aria-hidden="true"></div>
+  </div>
+</section>
+
+<script>
+  import { initInvestmentPuzzle } from '../../scripts/puzzle-scene';
+
+  document.querySelectorAll<HTMLElement>('[data-investment-puzzle]').forEach(initInvestmentPuzzle);
+</script>
+
+<style>
+  .asset-puzzle {
+    --puzzle-background: var(--color-investment-surface);
+    --puzzle-edge: rgba(255, 241, 217, 0.6);
+    --investment-gold: linear-gradient(177deg, rgba(255, 241, 217, 0.87) 25.714%, rgba(168, 133, 72, 0.87) 120.56%);
+    --investment-control-color: #d3c3a5;
+    padding-block: 20px 56px;
+    color: var(--color-fg);
+    background: linear-gradient(to bottom, var(--puzzle-background) calc(100% - 56px), color-mix(in srgb, var(--puzzle-background), var(--color-canvas)) calc(100% - 34px), var(--color-canvas)), var(--color-canvas);
+    position: relative;
+    font-family: var(--font-accent);
+    scroll-margin-top: 98px;
+    overflow-anchor: none;
+    zoom: calc(1 / var(--desktop-reference-zoom, 1));
+  }
+
+  .investment-viewport {
+    position: absolute;
+    width: 0;
+    height: 100svh;
+    visibility: hidden;
+  }
+
+  .investment-container {
+    padding-inline: calc(1.5rem * var(--desktop-reference-zoom, 1));
+  }
+
+  @media (1440px <= width < 1600px) {
+    .investment-container { max-width: calc(70rem * var(--desktop-reference-zoom, 1)); }
+  }
+
+  @media (min-width: 1600px) {
+    .investment-container { max-width: calc(80rem * var(--desktop-reference-zoom, 1)); }
+  }
+
+  .investment-heading {
+    padding-top: 16px;
+    margin-bottom: 14px;
+  }
+
+  .investment-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: clamp(13px, 4.1vw, 16px);
+    font-family: var(--font-eyebrow);
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  @media (640px <= width < 1024px) {
+    .investment-eyebrow { font-size: 14px; line-height: 1.25rem; }
+  }
+
+  .investment-eyebrow::before {
+    content: '';
+    flex: 0 0 20px;
+    height: 1px;
+    background: var(--gradient-gold);
+  }
+
+  .investment-heading h2 {
+    --plat-text-fill: var(--gradient-plat-wide-heading);
+    margin-top: 7px;
+    zoom: 1;
+  }
+
+  .investment-heading h2 .text-gold-plate {
+    display: block;
+  }
+
+  .investment-disclaimer-desktop,
+  .investment-scroll-space {
+    display: none;
+  }
+
+  .investment-stage {
+    background: var(--puzzle-background);
+    scroll-margin-top: 88px;
+  }
+
+  .investment-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .investment-demo-track,
+  .investment-demo {
+    display: contents;
+  }
+
+  [data-puzzle-demo-marker],
+  .investment-replay {
+    display: none;
+  }
+
+  @media (width < 1024px) {
+    [data-puzzle-demo-layout] .investment-demo-track {
+      display: block;
+      grid-column: 1 / -1;
+    }
+
+    [data-puzzle-demo-layout] [data-puzzle-demo-marker] {
+      display: block;
+      height: 0;
+    }
+
+    [data-puzzle-demo-layout] .investment-demo {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 10px;
+      background: var(--puzzle-background);
+    }
+
+    [data-puzzle-demo-layout] .investment-demo > * {
+      grid-area: auto;
+    }
+  }
+
+  .investment-copy {
+    color: var(--color-copy);
+    font-size: 16px;
+    line-height: 1.23;
+  }
+
+  .investment-copy-details p { margin-top: 0.4em; }
+  .investment-copy-toggle { display: none; }
+
+  @media (width < 640px) {
+    .investment-copy-phrase { white-space: nowrap; }
+    :is([data-puzzle-motion], [data-puzzle-demo-motion]) .investment-stage:has(.investment-copy[data-expanded])
+      :is(.investment-eyebrow, .investment-directions, .investment-disclaimer) {
+      display: none;
+    }
+    .investment-stage:has(.investment-copy[data-expanded]) .investment-picture {
+      width: var(--investment-expanded-picture-width, 100%);
+      margin-inline: auto;
+    }
+  }
+
+  @media (width < 640px) {
+    [data-puzzle-ready] .investment-copy-toggle {
+      display: inline-block;
+      margin-top: 0.35em;
+      color: var(--investment-control-color);
+      background: transparent;
+      font: inherit;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      cursor: pointer;
+    }
+
+    [data-puzzle-ready] .investment-copy:not([data-expanded]) .investment-copy-details {
+      display: none;
+    }
+  }
+
+  @media (1024px <= width < 1440px) {
+    .investment-copy { font-size: 14px; }
+  }
+
+  .investment-capital {
+    display: grid;
+    align-content: center;
+    min-height: 120px;
+    padding: 12px 13px;
+    border: 1px solid rgba(217, 188, 131, 0.4);
+    border-radius: 9px;
+    background: var(--surface-90);
+  }
+
+  .investment-capital-label {
+    color: var(--investment-control-color);
+    font-size: clamp(16px, 4.4vw, 18px);
+    line-height: 1.15;
+  }
+
+  .investment-amount {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    justify-content: space-between;
+    margin-top: 10px;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .investment-amount > :first-child {
+    font-size: clamp(27px, 8.46vw, 36px);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .investment-amount > :last-child {
+    font-size: 18px;
+    color: var(--color-copy);
+  }
+
+  .investment-count {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 9px;
+    color: var(--color-copy);
+    font-size: 12px;
+  }
+
+  .investment-progress {
+    height: 5px;
+    margin-top: 9px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #404036;
+  }
+
+  .investment-progress span {
+    display: block;
+    height: 100%;
+    transform: scaleX(var(--investment-progress, 1));
+    transform-origin: left;
+    background: linear-gradient(177deg, rgb(247 234 212 / 87%) 25.714%, rgb(168 133 72 / 87%) 120.56%);
+  }
+
+  .investment-phase {
+    margin-top: 4px;
+    color: var(--color-copy);
+    font-size: 11px;
+  }
+
+  .investment-visual { display: contents; }
+  .investment-picture { position: relative; }
+
+  .investment-board figcaption {
+    margin-bottom: 7px;
+    color: var(--color-copy);
+    font: 11px/1.2 var(--font-legal);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .investment-scene {
+    padding: 5px 4px 7px;
+    border-radius: 9px;
+    background: var(--surface-90);
+  }
+
+  .investment-scene svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid rgba(181, 156, 102, 0.64);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .investment-flight-label {
+    fill: #fff1d9;
+    stroke: #092219;
+    stroke-width: 8px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    font-size: 68px;
+  }
+
+  .investment-flight-label[data-piece="yard"] { font-size: 104px; }
+
+  @media (width < 640px) {
+    .investment-flight-label { font-size: 88px; }
+    .investment-flight-label[data-piece="yard"] { font-size: 118px; }
+  }
+
+  .investment-directions {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: 'tenants logo permits' 'contractors logo infrastructure';
+    align-items: center;
+    gap: 5px;
+    min-height: 78px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: var(--surface-60);
+    color: var(--investment-control-color);
+    font-size: clamp(14px, 3.8vw, 16px);
+    line-height: 1.16;
+  }
+
+  .investment-directions span:nth-child(1) { grid-area: tenants; }
+  .investment-directions span:nth-child(2) { grid-area: permits; }
+  .investment-directions span:nth-child(3) { grid-area: contractors; }
+  .investment-directions span:nth-child(4) { grid-area: infrastructure; }
+  .investment-directions span:nth-child(even) { text-align: right; }
+
+  .investment-bridge {
+    grid-area: logo;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    min-height: 45px;
+    border-radius: 9px;
+  }
+
+  .investment-bridge img { width: 48px; height: auto; }
+
+  .investment-disclaimer-terms { margin: 5px 4px 0; }
+
+  .investment-disclaimer-terms,
+  .investment-disclaimer {
+    color: var(--color-legal);
+    font-family: var(--font-legal);
+    font-size: 9.5px;
+    line-height: 1.3;
+  }
+
+  [data-puzzle-marker] {
+    height: 0;
+    scroll-margin-top: 88px;
+  }
+
+  @media (width < 1024px) and (max-height: 740px) {
+    .asset-puzzle { padding-top: 12px; }
+    .investment-heading { margin-bottom: 6px; padding-top: 5px; }
+    .investment-eyebrow { line-height: 1.12; }
+    .investment-heading h2 { margin-top: 5px; }
+    .investment-grid { gap: 7px; }
+    .investment-capital { min-height: 105px; padding-block: 8px; line-height: 1.1; }
+    .investment-amount { margin-top: 5px; }
+    .investment-amount > :first-child { font-size: clamp(25px, 7.5vw, 32px); }
+    .investment-amount > :last-child { font-size: 16px; }
+    .investment-count { font-size: 10px; }
+    .investment-count,
+    .investment-progress { margin-top: 4px; }
+    .investment-phase { font-size: 10px; }
+    .investment-board figcaption { margin-bottom: 4px; line-height: 1.12; }
+    .investment-scene { padding-block: 4px; }
+    .investment-directions { min-height: 50px; padding-block: 4px; }
+    .investment-bridge { min-height: 34px; }
+    .investment-disclaimer-terms,
+    .investment-disclaimer { font-size: 9px; line-height: 1.25; }
+  }
+
+  @media (width < 640px) {
+    [data-puzzle-tight] .investment-heading { padding-top: 5px; margin-bottom: 6px; }
+    [data-puzzle-tight] .investment-grid { gap: 5px; }
+    [data-puzzle-tight] .investment-capital { padding-block: 8px; }
+    [data-puzzle-tight] .investment-board figcaption { margin-bottom: 4px; }
+    [data-puzzle-tight] .investment-scene { padding-block: 4px; }
+    [data-puzzle-tight] .investment-picture {
+      width: min(var(--investment-expanded-picture-width, 100%), calc(clamp(105px, var(--investment-room) - 430px, 120px) * 1880 / 836));
+      margin-inline: auto;
+    }
+    [data-puzzle-tight] .investment-directions { min-height: 50px; padding-block: 4px; }
+
+    [data-puzzle-short] .investment-heading { margin-bottom: 5px; }
+    [data-puzzle-short] .investment-grid { gap: 4px; }
+    [data-puzzle-short] .investment-directions { min-height: 40px; }
+  }
+
+  @media (640px <= width < 1024px) and (max-height: 550px) {
+    .investment-heading h2 .text-gold-plate { display: inline; }
+
+    .investment-grid {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: start;
+      gap: 6px 14px;
+    }
+
+    .investment-copy { grid-column: 1 / -1; }
+    .investment-capital { grid-area: 2 / 1 / 4; }
+
+    .investment-amount > :first-child {
+      font-size: clamp(22px, 4vw, 30px);
+    }
+
+    .investment-amount > :last-child {
+      font-size: 15px;
+    }
+
+    .investment-board { grid-area: 2 / 2; }
+    .investment-directions { grid-area: 3 / 2; min-height: 38px; }
+    .investment-disclaimer { grid-column: 1 / -1; }
+  }
+
+  @media (min-width: 1024px) {
+    .asset-puzzle {
+      padding-top: 48px;
+      scroll-margin-top: 112px;
+    }
+
+    .investment-heading {
+      margin-bottom: clamp(26px, 3.3vw, 48px);
+      padding-top: 0;
+      border: 0;
+    }
+
+    .investment-heading h2 .text-gold-plate,
+    .investment-disclaimer-desktop {
+      display: inline;
+    }
+
+    .investment-disclaimer-terms {
+      margin-inline: 10px;
+      font-size: 10px;
+    }
+
+    .investment-disclaimer-mobile,
+    .investment-board figcaption {
+      display: none;
+    }
+
+    .investment-copy { grid-area: 1 / 1; }
+
+    .investment-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 466fr) minmax(0, 800fr);
+      grid-template-rows: auto auto auto auto;
+      gap: 16px 14px;
+      align-items: start;
+      background: var(--puzzle-background);
+    }
+
+    .investment-capital {
+      grid-area: 2 / 1 / 4;
+      align-content: space-between;
+      align-self: end;
+      min-height: 212px;
+      padding: 20px;
+      border-color: var(--puzzle-edge);
+      background: var(--surface-90);
+    }
+
+    .investment-capital-label {
+      font-size: 20px;
+    }
+
+    .investment-amount > :first-child {
+      font-size: clamp(31px, 3.54vw, 51px);
+    }
+
+    .investment-amount > :last-child {
+      font-size: clamp(16px, 1.53vw, 22px);
+    }
+
+    .investment-count, .investment-phase {
+      font-size: 13px;
+    }
+
+    .investment-progress {
+      height: 6px;
+    }
+
+    .investment-visual {
+      grid-area: 1 / 2 / 4;
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .investment-visual > .investment-directions { align-self: stretch; margin-top: auto; }
+    .investment-board {
+      width: 100%;
+      align-self: start;
+    }
+
+    .investment-scene {
+      padding: clamp(5px, 0.69vw, 10px);
+      padding-block: clamp(7px, 0.97vw, 14px) clamp(9px, 1.39vw, 20px);
+    }
+
+    .investment-scene svg {
+      border-radius: 9px;
+    }
+
+    .investment-directions {
+      grid-area: 3 / 2;
+      align-self: end;
+      grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+      grid-template-areas: 'tenants permits logo contractors infrastructure';
+      min-height: 48px;
+      margin-top: 0;
+      padding: 7px clamp(10px, 1.87vw, 27px);
+      gap: clamp(4px, 0.69vw, 10px);
+      font-size: clamp(11px, 1.12vw, 16px);
+    }
+
+    .investment-directions span:nth-child(even) { text-align: left; }
+    .investment-directions span:nth-child(3) { text-align: right; }
+
+    .investment-directions span:nth-child(even)::before {
+      content: '·';
+      margin-right: 8px;
+    }
+
+    .investment-bridge {
+      width: 58px;
+      min-height: 25px;
+    }
+
+    .investment-bridge img { width: 100%; }
+
+    .investment-bridge::after {
+      display: none;
+    }
+
+    .investment-disclaimer {
+      grid-area: 4 / 1 / 5 / -1;
+      margin-top: 0;
+      font-size: 10px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    [data-puzzle-compact] .investment-heading {
+      margin-bottom: 20px;
+    }
+
+    [data-puzzle-compact] .investment-grid {
+      grid-template-rows: auto auto auto auto;
+      gap: 10px 14px;
+    }
+
+    [data-puzzle-compact] .investment-capital {
+      min-height: 170px;
+      padding-block: 12px;
+    }
+
+    [data-puzzle-compact] .investment-picture {
+      width: min(100%, calc(clamp(140px, var(--investment-room) - 260px, 350px) * 1880 / 836));
+      margin-inline: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-puzzle-ready] .investment-replay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: clamp(6px, 0.8vw, 12px);
+      border-radius: inherit;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .investment-replay span {
+      padding: 4px 9px;
+      border: 1px solid rgb(211 203 184 / 28%);
+      border-radius: 9px;
+      background: rgb(6 27 21 / 82%);
+      color: #e2dac9;
+      font: clamp(13px, 1vw, 15px)/1.2 var(--font-accent);
+    }
+    .investment-replay:focus-visible span {
+      outline: 2px solid #ded6c5;
+      outline-offset: 2px;
+    }
+    @media (hover: hover) {
+      .investment-replay:hover span { background: rgb(6 27 21 / 94%); }
+    }
+
+    [data-puzzle-motion] .investment-scroll-space {
+      display: block;
+      height: var(--investment-scroll, 0px);
+    }
+
+    [data-puzzle-motion] [data-puzzle-pin] {
+      position: sticky;
+      top: var(--investment-pin, 0px);
+    }
+
+    [data-puzzle-demo-motion] .investment-demo-track::after {
+      display: block;
+      height: var(--investment-scroll, 0px);
+      content: '';
+    }
+
+    [data-puzzle-demo-motion] [data-puzzle-demo] {
+      position: sticky;
+      top: var(--investment-pin, 0px);
+    }
+
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .investment-animated-art {
+      display: none;
+    }
+  }
+</style>

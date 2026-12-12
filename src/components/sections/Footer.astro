@@ -1,78 +1,138 @@
 ---
-/*
-  УРОВЕНЬ 3 — БЛОК Footer (подвал)
+import { nav, office, phones } from '../../data/site';
 
-  Логотип + слоган слева, три колонки ссылок (Услуги, Компания, Контакты),
-  снизу — копирайт и правовые ссылки. Ссылки собираются из массивов.
-*/
+const base = import.meta.env.BASE_URL;
 const year = new Date().getFullYear();
-
-const columns = [
-  {
-    title: 'Услуги',
-    links: ['Арендные отношения', 'Техническая эксплуатация', 'Юридическое сопровождение', 'Финансовое управление', 'Консалтинг'],
-  },
-  {
-    title: 'Компания',
-    links: ['О компании', 'Наши объекты', 'Как мы работаем', 'Отзывы клиентов'],
-  },
+const [officeCity, officeStreet] = office.full.split(', ');
+const disclaimer = 'Вся информация, представленная на сайте, включая характеристики объектов, цены, сроки окупаемости и ориентировочные показатели доходности, носит исключительно справочный характер и не является публичной офертой в соответствии со ст. 437 ГК РФ. Приведённые расчёты окупаемости являются прогнозными, основаны на допущениях и рыночной конъюнктуре на момент публикации, не гарантируются и могут изменяться. Инвестиции в коммерческую недвижимость связаны с рисками, в том числе риском снижения стоимости актива, простоя помещений, изменения арендных ставок и законодательства. Решение об инвестировании принимается самостоятельно, инвестор несёт все связанные с ним риски. Точные условия сделки и параметры объектов уточняйте у наших специалистов.';
+const media = [
+  { label: 'YouTube', file: 'footer-component19.svg', size: 50 },
+  { label: 'Rutube', file: 'footer-group2.svg', size: 45 },
 ];
-
-const contacts = ['+7 (812) 000-00-00', 'info@uk-fidenta.ru', 'ул. Кирочная, 9', 'Пн–Пт 9:00–18:00'];
+const messengers = [
+  { label: 'MAX', file: 'footer-maxcolorbackground.svg', size: 30 },
+  { label: 'Telegram', file: 'footer-frame456.svg', size: 50 },
+];
+const legal = [
+  { label: 'Политика обработки персональных данных', slug: 'privacy' },
+  { label: 'Согласие на обработку персональных данных', slug: 'consent' },
+  { label: 'Правовая информация', slug: 'legal' },
+];
 ---
 
-<footer class="border-t border-border bg-canvas">
-  <div class="container-page py-16">
-    <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
-      <!-- Логотип + слоган -->
-      <div>
-        <div class="flex items-center gap-3">
-          <svg width="30" height="30" viewBox="0 0 64 64" fill="none" stroke="currentColor"
-            class="text-accent" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 46 L32 15 L52 46" />
-            <line x1="10" y1="47" x2="54" y2="47" />
-            <line x1="32" y1="15" x2="22" y2="47" />
-            <line x1="32" y1="15" x2="42" y2="47" />
-          </svg>
-          <div>
-            <span class="block font-display text-base font-semibold text-fg">ФИДЕНТА</span>
-            <span class="block text-[0.55rem] uppercase tracking-[0.2em] text-muted">Управляющая компания</span>
-          </div>
-        </div>
-        <p class="mt-5 font-display text-lg italic text-fg/80">Ваши активы — наша ответственность</p>
-        <p class="mt-3 text-sm text-muted">ООО «УК Фидента» · Санкт-Петербург</p>
-      </div>
+<footer class="footer-preview font-accent text-sand">
+  <div class="container-page footer-inner pb-8 pt-16 lg:pt-[107px]">
+    <div class="footer-top grid gap-8 lg:items-start lg:gap-10">
+      <a href="#top" class="footer-top-link plat-outline rounded-[9px] px-6 py-2.5 hover:bg-white/5"><span class="text-gold-plate">К началу страниц <span class="footer-top-chevron" aria-hidden="true"></span></span></a>
+      <nav class="footer-navigation grid grid-cols-2 gap-3.5 text-xl lg:flex lg:flex-col" aria-label="Навигация в подвале">
+        {nav.map(({href, label}) => <a href={href} class="text-gold-plate w-fit hover:underline">{label}</a>)}
+      </nav>
 
-      <!-- Колонки ссылок -->
-      {columns.map((column) => (
-        <div>
-          <h4 class="text-xs font-semibold uppercase tracking-wider text-muted">{column.title}</h4>
-          <ul class="mt-4 flex flex-col gap-2.5">
-            {column.links.map((link) => (
-              <li><a href="#" class="text-sm text-fg/80 transition-colors hover:text-accent">{link}</a></li>
-            ))}
-          </ul>
+      <div class="footer-brand mx-auto flex min-w-0 max-w-full flex-col items-center gap-3">
+        <div class="footer-logo">
+          <img src={`${base}images/header/bridge-asset-3.svg`} width="663" height="296" loading="lazy" alt="" />
+          <img src={`${base}images/footer-signature.svg`} width="341" height="130" loading="lazy" alt="Фидента — архитектура капитала" />
         </div>
-      ))}
-
-      <!-- Контакты -->
-      <div>
-        <h4 class="text-xs font-semibold uppercase tracking-wider text-muted">Контакты</h4>
-        <ul class="mt-4 flex flex-col gap-2.5">
-          {contacts.map((item) => (
-            <li class="text-sm text-fg/80">{item}</li>
-          ))}
-        </ul>
+        <a href={phones.header.href} class="text-fg whitespace-nowrap text-[clamp(28px,7vw,40px)] leading-none">{phones.header.text}</a>
+        <div class="footer-address text-center text-lg leading-tight text-fg lg:text-xl">
+          <p class="hidden lg:block">Офис компании Фидента</p>
+          <p>{officeCity},<br />{officeStreet}</p>
+        </div>
       </div>
     </div>
 
-    <!-- Нижняя строка: копирайт + правовые ссылки -->
-    <div class="mt-14 flex flex-col gap-4 border-t border-border pt-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-      <p>© 2013–{year} ООО «УК Фидента». Все права защищены.</p>
-      <div class="flex gap-6">
-        <a href="#" class="transition-colors hover:text-accent">Политика конфиденциальности</a>
-        <a href="#" class="transition-colors hover:text-accent">Пользовательское соглашение</a>
+    <p class="footer-description mx-auto mt-12 max-w-[900px] text-center text-lg leading-snug text-copy lg:mt-20 lg:text-xl">Фидента работает с коммерческой недвижимостью Санкт-Петербурга и Ленинградской области: инвестиционные проекты, аренда<span class="lg:hidden"> и управление</span><span class="hidden lg:inline">, управление и развитие объектов</span></p>
+
+    <div class="footer-documents mt-9 flex flex-col items-center text-xl">
+      <a href={`${base}project-documents/`}>Проектная документация</a>
+      <span class="mt-0.5 h-px w-[213px] bg-gold-line" aria-hidden="true"></span>
+    </div>
+
+    <div class="footer-socials mt-4 flex flex-wrap justify-between gap-3">
+      <div class="flex gap-2 md:gap-3">
+        {media.map(({ label, file, size }) => (
+          <span class="footer-icon plat-outline grid size-10 place-items-center rounded-[9px] bg-canvas sm:size-[50px]">
+            <span class:list={[label === 'Rutube' && 'rutube-clip']} style={label === 'Rutube' ? `--rutube-mask: url(${base}icons/footer-group1.svg)` : undefined}>
+              <img src={`${base}icons/${file}`} alt={label} width={size} height={size} loading="lazy" />
+            </span>
+          </span>
+        ))}
       </div>
+      <div class="flex gap-2 md:gap-3">
+        {messengers.map(({ label, file, size }) => {
+          const Tag = label === 'Telegram' ? 'a' : 'span';
+          return (
+            <Tag href={label === 'Telegram' ? 'https://t.me/fidenta' : undefined} class="footer-icon plat-outline grid size-10 place-items-center rounded-[9px] bg-canvas sm:size-[50px]">
+              <img src={`${base}icons/${file}`} alt={label} width={size} height={size} loading="lazy" />
+            </Tag>
+          );
+        })}
+      </div>
+    </div>
+
+    <div class="footer-legal mt-3 flex flex-col gap-3 border-t border-canvas pt-4 font-legal text-[13px] text-[#d2d4cf] lg:flex-row lg:items-center lg:justify-between">
+      <p>© 2013–{year} ООО «УК Фидента». Все права защищены</p>
+      <div class="footer-legal-links flex flex-wrap gap-x-7 gap-y-2">
+        {legal.map(({ label, slug }) => <a href={`${base}${slug}/`} class="hover:underline">{label}</a>)}
+      </div>
+    </div>
+
+    <div class="mt-4 hidden font-legal text-xs leading-snug text-legal lg:block">
+      <p>Дисклеймер</p>
+      <p>{disclaimer}</p>
+    </div>
+    <div class="footer-disclaimer font-legal text-xs leading-snug text-legal lg:hidden">
+      <p>Инвестиции в коммерческую недвижимость связаны с рисками. Прогнозы и расчёты не гарантируют результат. Информация не является публичной офертой</p>
+      <details>
+        <summary class="plat-action plat-outline mt-5 w-full">
+          <span class="when-closed">Читать полный дисклеймер</span>
+          <span class="when-open">Свернуть дисклеймер</span>
+          <span class="footer-disclaimer-chevron" aria-hidden="true"></span>
+        </summary>
+        <p class="mt-4">{disclaimer}</p>
+      </details>
     </div>
   </div>
 </footer>
+
+<style>
+  .footer-navigation { --plat-text-fill: var(--gradient-plat-navigation); }
+  .footer-preview { background: linear-gradient(to bottom, #0a2019, #0d1b16 47.294%, #101612) top / 100% clamp(72px, 15vw, 156px) no-repeat, #101612; }
+  .footer-top { grid-template-areas: 'top' 'navigation' 'brand'; }
+  .footer-top-chevron { display: inline-block; width: 8px; height: 8px; margin-left: 8px; border: solid #c7b590; border-width: 1px 0 0 1px; rotate: 45deg; }
+  .footer-top-link { grid-area: top; justify-self: center; min-width: 200px; text-align: center; }
+  .footer-brand { grid-area: brand; }
+  .footer-logo { width: min(341px, 100%); }
+  .footer-logo img { display: block; width: 100%; height: auto; }
+  .footer-navigation { grid-area: navigation; }
+  .footer-icon { overflow: hidden; }
+  .rutube-clip { position: relative; display: block; width: 30px; height: 30px; mask-image: var(--rutube-mask); }
+  .rutube-clip img { position: absolute; max-width: none; top: -15px; }
+  .footer-disclaimer summary { display: flex; align-items: center; justify-content: center; gap: 12px; list-style: none; }
+  .footer-disclaimer summary::-webkit-details-marker { display: none; }
+  .footer-disclaimer .when-open, .footer-disclaimer details[open] .when-closed { display: none; }
+  .footer-disclaimer details[open] .when-open { display: inline; }
+  .footer-disclaimer-chevron { flex: 0 0 8px; height: 8px; border: solid #c7b590; border-width: 0 1px 1px 0; rotate: 45deg; translate: 0 -2px; }
+  .footer-disclaimer details[open] .footer-disclaimer-chevron { rotate: 225deg; translate: 0 2px; }
+  @media (width < 1024px) {
+
+    .footer-inner { padding-bottom: 58px; }
+    .footer-top { grid-template-areas: 'top' 'navigation' 'brand'; gap: 24px; padding-top: 22px; border-top: 1px solid rgb(87 92 79 / 80%); }
+    .footer-top-link { padding: 7px 18px; font-size: 16px; }
+    .footer-navigation { grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 8px 18px; grid-template-columns: 1fr auto; }
+    .footer-brand { width: 100%; gap: 21px; }
+    .footer-brand a { font-size: 28px; }
+    .footer-address { margin-top: -7px; }
+    .footer-description { width: min(350px, calc(100vw - 24px)); max-width: none; margin-inline: 50% 0; translate: -50% 0; margin-top: 24px; font-size: 15px; }
+    .footer-documents { margin-top: 9px; }
+    .footer-socials { justify-content: space-between; margin-top: 46px; gap: 8px; }
+    .footer-legal { margin-top: 22px; border-color: rgb(87 92 79 / 80%); }
+    .footer-legal-links { display: grid; padding-top: 14px; border-top: 1px solid rgb(87 92 79 / 80%); }
+    .footer-disclaimer { margin-top: 28px; padding-top: 20px; border-top: 1px solid rgb(87 92 79 / 80%); }
+  }
+  @media (min-width: 1024px) {
+    .footer-top { grid-template-areas: 'navigation brand top'; grid-template-columns: minmax(0, 1fr) 341px minmax(0, 1fr); }
+    .footer-address p + p { margin-top: 6px; }
+    .footer-top-link { justify-self: end; align-self: start; }
+  }
+</style>

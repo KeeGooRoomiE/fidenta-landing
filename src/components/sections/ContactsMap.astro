@@ -1,0 +1,211 @@
+---
+/*
+  УРОВЕНЬ 3 — БЛОК «Контакты» («Приехать можно на любой объект»)
+  Источник: Figma, узел 974:64871 («Block 12 Kontakty»)
+
+  Две колонки: слева реквизиты (офис / связь / реквизиты / поддержка),
+  справа живая карта объектов + кнопка «Построить маршрут».
+
+  КАРТА — Leaflet (npm-пакет `leaflet`) + плитки OpenStreetMap, без API-ключей.
+    - Точки берутся из src/data/locations.ts (массив; добавил точку — появилась
+      метка). Карта сама подгоняет масштаб под все точки (fitBounds).
+    - Метка — плашка с иконкой моста (как в макете). Клик по метке выбирает
+      объект и открывает подсказку с названием и адресом.
+    - Плитки OSM подходят для небольшого трафика; при росте посещаемости
+      заменить URL плиток на платный/свой тайл-сервер (одна строка в скрипте).
+
+  «ПОСТРОИТЬ МАРШРУТ» — открывает выбранный сервис (Яндекс Карты / 2ГИС /
+  Google Карты) с маршрутом ДО выбранной точки. Начало маршрута в ссылку не
+  подставляем: все три сервиса сами берут «моё местоположение» пользователя
+  (браузер спросит разрешение уже на стороне сервиса) — так нам не нужен
+  navigator.geolocation и своё окно с запросом доступа.
+
+  Тексты вида [ДАННЫЕ: ...] — плейсхолдеры из Figma, не выдуманы.
+  ⚠️ Телефоны +7 (800) 224-24-00 и +7 (800) 555-55-55 — как в макете
+  (второй похож на заглушку); подтвердить у клиента.
+*/
+import SectionHeading from '../ui/SectionHeading.astro';
+import Button from '../ui/Button.astro';
+import Section from '../ui/Section.astro';
+import { locations } from '../../data/locations';
+import { company, office, phones } from '../../data/site';
+
+const base = import.meta.env.BASE_URL;
+
+// Блоки реквизитов слева: заголовок + строки
+const info = [
+  {
+    label: 'Реквизиты',
+    lines: [company.name, `ИНН ${company.inn} · КПП ${company.kpp}`, `ОГРН ${company.ogrn}`, `Юридический адрес: ${company.address}`],
+  },
+  {
+    label: 'Личная встреча',
+    lines: ['Встречи проводятся по предварительной договорённости. Позвоните нам, чтобы согласовать удобное время'],
+  },
+];
+---
+
+<Section id="contacts" class="contact-map-section">
+   {/* Нижняя линия блока из Figma (кремовая 1px) — на внутренней обёртке, чтобы не залезала под боковые поля */}
+   <div class="border-t border-cream/25 pt-8 md:pt-10">
+    {/* Заголовок блока */}
+    <SectionHeading eyebrow="Контакты">
+      Большие проекты начинаются <span class="text-gold-plate">с малого</span>
+    </SectionHeading>
+    <div class="mt-5 grid gap-y-6 md:mt-8 lg:grid-cols-[minmax(0,0.63fr)_minmax(0,1fr)] lg:gap-x-16">
+      <p class="max-w-[460px] text-lead text-copy lg:col-start-1 lg:row-start-1">
+        Приглашаем в офис Фидента в Санкт-Петербурге. Познакомимся, обсудим ваши задачи и возможные направления сотрудничества
+      </p>
+
+      <div class="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1" data-contacts-map data-base={base} data-points={JSON.stringify(locations)}>
+        {/* Карта. isolate + z-0: у Leaflet свои z-index (до 1000) — не даём им
+             перекрыть шапку сайта и cookie-плашку */}
+        <div class="map-frame plat-outline isolate z-0 h-[280px] overflow-hidden rounded-[9px] bg-interface/60 p-[3px] md:h-[433px] lg:h-auto lg:flex-1">
+          <div data-map class="size-full" role="application" aria-label="Карта объектов"></div>
+        </div>
+
+        <div class="max-md:-mx-3">
+
+          {/* Кнопка + выпадающий выбор сервиса */}
+          <div class="relative max-md:mx-auto max-md:max-w-[350px]">
+            <Button
+              variant="outline-form"
+              type="button"
+              data-route-btn
+              aria-haspopup="true"
+              aria-expanded="false"
+            >
+              <span class="text-action-ink">Построить маршрут</span>
+            </Button>
+            <div
+              data-route-menu
+              hidden
+              class="absolute right-0 top-[calc(100%+6px)] z-20 w-full min-w-[233px] rounded-[9px] border border-cream bg-interface/60 backdrop-blur-md p-2 shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+            >
+              <p data-route-target class="px-3 pb-1 pt-1.5 font-accent text-sm leading-5 text-copy"></p>
+              <a data-route="yandex" target="_blank" rel="noopener noreferrer" class="route-link"><span class="text-gold-plate">Яндекс Карты</span></a>
+              <a data-route="2gis" target="_blank" rel="noopener noreferrer" class="route-link"><span class="text-gold-plate">2ГИС</span></a>
+              <a data-route="google" target="_blank" rel="noopener noreferrer" class="route-link"><span class="text-gold-plate">Google Карты</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-5 lg:col-start-1 lg:row-start-2 lg:gap-6">
+        <div class="flex flex-col gap-1.5 lg:gap-2">
+          <span class="h-px w-full bg-gold-line"></span>
+          <span class="font-accent text-xs uppercase leading-5 tracking-[0.09em] plat-card-heading lg:text-sm">Контакты</span>
+          <div class="grid gap-1 font-accent text-sm leading-snug text-copy">
+            <p>Адрес: {office.full}</p>
+            <p>Номер телефона: <a href={phones.header.href} class="hover:underline">{phones.header.text}</a></p>
+            <p>Email: <a href={`mailto:${company.email}`} class="hover:underline">{company.email}</a></p>
+          </div>
+        </div>
+        {info.map((block) => (
+          <div class="flex flex-col gap-1.5 lg:gap-2">
+            <span class="h-px w-full bg-gold-line"></span>
+            <span class="font-accent text-xs uppercase leading-5 tracking-[0.09em] plat-card-heading lg:text-sm">{block.label}</span>
+            <div class="font-accent text-sm leading-snug text-copy lg:leading-7">
+              {block.lines.map((line) => <p>{line}</p>)}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+   </div>
+</Section>
+
+<style>
+  .contact-map-section {
+    background: linear-gradient(to bottom, var(--color-canvas), var(--color-investment-surface) clamp(40px, 7vw, 104px), var(--color-investment-surface) 90%, var(--color-canvas));
+  }
+  .map-frame::after { z-index: 1; }
+  [data-map] { border-radius: 7px; }
+</style>
+
+<script>
+  // Ленивая загрузка: Leaflet и карта подтягиваются, только когда блок подъезжает к экрану
+  // (раньше грузились сразу при открытии страницы, хотя карта в самом низу).
+  const root = document.querySelector<HTMLElement>('[data-contacts-map]');
+  if (root) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        import('../../scripts/contacts-map').then((m) => m.initContactsMap(root));
+      },
+      { rootMargin: '200% 0px' },
+    );
+    io.observe(root);
+  }
+</script>
+
+
+<style is:global>
+  /* Метка: плашка как в макете (тёмный фон + кремовая рамка + иконка моста) */
+  .leaflet-marker-icon.fidenta-pin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-90);
+    border: 0.7px solid #9e9277;
+    border-radius: 9px;
+    box-sizing: border-box;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+  .leaflet-container .fidenta-pin img {
+    display: block;
+    filter: brightness(1.06);
+    width: 26px;
+    height: auto;
+    object-fit: contain;
+  }
+  @media (min-width: 1024px) {
+    .leaflet-marker-icon.fidenta-pin::before {
+      content: '';
+      position: absolute;
+      inset: -4px -7px;
+      background: #071814;
+      border: 1px solid #9e9277;
+      border-radius: 9px;
+    }
+    .leaflet-container .fidenta-pin img {
+      position: relative;
+      flex: none;
+      width: 40px;
+      max-width: none;
+    }
+  }
+  /* Подсказка (popup) в цветах сайта */
+  .leaflet-popup-content-wrapper {
+    background: var(--color-plaque);
+    color: var(--color-fg);
+    border: 1px solid var(--color-cream);
+    border-radius: 9px;
+    font-family: var(--font-accent);
+  }
+  .leaflet-popup-tip {
+    background: var(--color-plaque);
+  }
+  .leaflet-popup-content {
+    margin: 12px 16px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .leaflet-container a.leaflet-popup-close-button {
+    color: var(--color-sand);
+  }
+  /* Пункты меню «Построить маршрут» */
+  .route-link {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-family: var(--font-accent);
+    font-size: 18px;
+    color: var(--color-fg);
+    transition: background-color 0.15s;
+  }
+  .route-link:hover {
+    background: rgba(255, 241, 217, 0.1);
+  }
+</style>

@@ -1,97 +1,480 @@
 ---
-/*
-  УРОВЕНЬ 3 — БЛОК Hero (главный экран)
-
-  Слева — заголовок, подзаголовок и две кнопки.
-  Справа — «плавающие» карточки-виджеты (объекты по районам + аналитика).
-  Снизу — полоса из трёх бейджей (FeatureBadge).
-
-  Фон — плейсхолдер под ночное фото Санкт-Петербурга (заменить на изображение из Figma).
-*/
-import Button from '../ui/Button.astro';
-import FeatureBadge from '../ui/FeatureBadge.astro';
-
-// Строки мини-виджета «объекты по районам»
-const widgetRows = [
-  { label: 'Приморский кластер', value: '14%' },
-  { label: 'Риск профиль', value: 'A+' },
-  { label: 'Спрос арендаторов', value: 'высокий' },
+const assets = `${import.meta.env.BASE_URL}images/hero/`;
+const cards = [
+  {
+    title: 'Действующие объекты',
+    description: 'Коммерческая недвижимость: реконструкция, сдача в аренду, управление и развитие объектов',
+  },
+  {
+    title: 'Что делает Фидента',
+    description: 'Подбираем объект, оцениваем затраты. Работы, подрядчиков и\u00a0документы берём на\u00a0себя',
+  },
 ];
 ---
 
-<section class="relative overflow-hidden">
-  <!-- Фоновый плейсхолдер: градиент вместо фотографии.
-       TODO: заменить на <img>/фон из Figma (ночная Нева). -->
-  <div class="absolute inset-0 -z-10">
-    <div class="h-full w-full bg-gradient-to-b from-[#123a48] via-[#0d2b2c] to-canvas"></div>
-    <div class="absolute inset-0 bg-canvas/30"></div>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-art" aria-hidden="true">
+    <img
+      id="hero-bg-image"
+      src={`${assets}panorama.webp`}
+      srcset={`${assets}panorama-small.webp 960w, ${assets}panorama.webp 2560w`}
+      sizes="(max-width: 639px) 567px, 100vw"
+      width="2560"
+      height="1920"
+      alt=""
+      fetchpriority="high"
+    />
   </div>
 
-  <div class="container-page grid gap-14 py-16 md:py-24 lg:grid-cols-2 lg:items-center">
-    <!-- ЛЕВАЯ КОЛОНКА: текст + кнопки -->
-    <div>
-      <h1 class="text-4xl leading-[1.06] sm:text-5xl md:text-6xl">
-        Инвестиции<br />в коммерческую<br /><span class="text-accent">недвижимость</span>
+  <div class="hero-content">
+    <div class="hero-copy">
+      <h1 class="hero-title" id="hero-title">
+        <span class="hero-subject">Коммерческая <span>недвижимость</span></span>
+        <span class="hero-city"><span class="text-gold-plate">Санкт-Петербурга:</span></span>
+        <span class="hero-title-line">инвестиции и управление</span>
       </h1>
-      <p class="mt-6 max-w-md text-lg leading-relaxed text-fg/80">
-        Создаём и управляем активами, формируем ценность на годы.
+
+      <p class="hero-intro">
+        <span>Помогаем инвесторам выбрать объект и&nbsp;оценить расходы до&nbsp;сделки</span>
+        <span>Собственникам — найти арендаторов и&nbsp;организовать обслуживание здания</span>
       </p>
-      <div class="mt-8 flex flex-wrap gap-4">
-        <Button variant="primary" href="#cta">Консультация</Button>
-        <Button variant="secondary" href="#portfolio">Наши объекты →</Button>
-      </div>
     </div>
 
-    <!-- ПРАВАЯ КОЛОНКА: виджеты -->
-    <div class="relative">
-      <!-- Виджет объектов по районам -->
-      <div class="rounded-2xl border border-border bg-surface/80 p-6 backdrop-blur-md">
-        <div class="flex items-center justify-between">
-          <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-border text-accent">▦</div>
-          <span class="text-xs uppercase tracking-wider text-muted">live</span>
-        </div>
-        <h3 class="mt-4 text-xl leading-snug">Виджет объектов<br />по районам города</h3>
-        <p class="mt-2 text-sm leading-relaxed text-muted">
-          Мини-виджет отслеживает локации с растущим деловым трафиком, арендной ставкой и ликвидностью объекта.
-        </p>
-        <dl class="mt-5 space-y-2">
-          {widgetRows.map((row) => (
-            <div class="flex items-center justify-between rounded-lg border border-border bg-canvas/40 px-4 py-2.5">
-              <dt class="text-sm text-fg/80">{row.label}</dt>
-              <dd class="text-sm font-semibold text-accent">{row.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      <!-- Карточка аналитики (на десктопе «выплывает» из-под основного виджета) -->
-      <div class="mt-5 rounded-2xl border border-border bg-surface/90 p-5 backdrop-blur-md lg:absolute lg:-bottom-14 lg:-left-12 lg:mt-0 lg:w-72">
-        <p class="text-sm leading-snug text-fg/80">Постоянный доступ<br />к аналитике по фондам</p>
-        <!-- Мини-график (area chart) — декоративный плейсхолдер -->
-        <svg viewBox="0 0 260 70" class="mt-3 w-full" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="hero-spark" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#c6a15b" stop-opacity="0.35" />
-              <stop offset="100%" stop-color="#c6a15b" stop-opacity="0" />
-            </linearGradient>
-          </defs>
-          <path d="M0 58 L43 50 L87 53 L130 38 L173 30 L217 18 L260 8 L260 70 L0 70 Z" fill="url(#hero-spark)" />
-          <path d="M0 58 L43 50 L87 53 L130 38 L173 30 L217 18 L260 8" fill="none" stroke="#c6a15b" stroke-width="2" />
-        </svg>
-      </div>
+    <div class="hero-actions">
+      <a href="#cta" data-cta-audience="investor" aria-describedby="hero-project-note" class="hero-btn hero-btn--primary">Обсудить инвестиции</a>
+      <a href="#cta" data-cta-audience="owner" aria-describedby="hero-project-note" class="hero-btn hero-btn--secondary plat-outline">Я собственник</a>
     </div>
-  </div>
 
-  <!-- НИЖНЯЯ ПОЛОСА: три бейджа -->
-  <div class="border-t border-border/60 bg-canvas/50 backdrop-blur-sm">
-    <div class="container-page grid gap-4 py-5 sm:grid-cols-3">
-      <FeatureBadge title="Fidenta Invest Club" subtitle="закрытое сообщество">
-        <span slot="icon">✈</span>
-      </FeatureBadge>
-      <FeatureBadge title="12 лет на рынке инвестиций" subtitle="более 100 объектов в фондах">
-        <span slot="icon">▤</span>
-      </FeatureBadge>
-      <FeatureBadge value="11,8%" title="Целевая годовая" subtitle="доходность" />
-    </div>
+    <p class="hero-project-note" id="hero-project-note">Оставьте номер — перезвоним и обсудим вашу задачу</p>
+
+    <ul class="hero-cards">
+      {cards.map(({ title, description }) => (
+        <li class="plat-outline hero-card">
+          <h2 class="plat-card-heading">{title}</h2>
+          <p>{description}</p>
+        </li>
+      ))}
+      <li class="plat-outline hero-card hero-news">
+        <a href="https://t.me/fidenta" aria-label="Открыть канал «Архитектура капитала» компании Фидента">
+          <h2 class="plat-card-heading">Смотрите за проектами Фидента</h2>
+          <p>Новые объекты и новости<span class="channel-detail"> компании</span><br />в <span class="channel-detail">нашем </span>канале «Архитектура капитала»</p>
+          <img class="channel-plane" src={`${assets}channel-mobile.svg`} width="27" height="27" alt="" />
+          <img class="channel-desktop" src={`${assets}news-telegram.svg`} width="52" height="48" alt="" />
+        </a>
+      </li>
+    </ul>
   </div>
 </section>
+
+<style>
+  .hero {
+    --hero-base: #071d17;
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(var(--hero-base) 70%, var(--color-canvas));
+    font-family: var(--font-accent);
+    color: var(--color-fg);
+    /* Согласуем масштаб первого экрана с шапкой на контрольной ширине 1440px. */
+    zoom: calc(1 / var(--desktop-reference-zoom, 1));
+  }
+
+  .hero-art {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 575px;
+    max-height: 100%;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - clamp(72px, 11vw, 168px)), transparent);
+    pointer-events: none;
+  }
+
+  .hero-art img {
+    position: absolute;
+    inset: 83px 0 auto;
+    width: 100%;
+    height: 425px;
+    object-fit: cover;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: clamp(44px, 8vw, 128px);
+    background: linear-gradient(transparent, var(--color-canvas));
+    pointer-events: none;
+  }
+
+  .hero-art::before,
+  .hero-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero-art::before {
+    z-index: 1;
+    opacity: 0.64;
+    background:
+      linear-gradient(180deg, var(--hero-base) 26%, rgba(7, 29, 23, 0.1) 48%, rgba(7, 29, 23, 0.2) 72%, var(--hero-base)),
+      linear-gradient(90deg, rgba(7, 29, 23, 0.83), rgba(7, 29, 23, 0.756) 34.527%, rgba(7, 29, 23, 0.35) 52%, transparent);
+    background-size: 100% 480px;
+    background-position: 0 83px;
+    background-repeat: no-repeat;
+  }
+
+  .hero-art::after {
+    z-index: 2;
+    background:
+      linear-gradient(180deg, var(--hero-base) 22%, rgba(7, 29, 23, 0.84) 48%, rgba(7, 29, 23, 0.38) 73%, transparent) left top 58px / 100% 190px no-repeat,
+      linear-gradient(180deg, rgba(7, 21, 52, 0.28), rgba(5, 15, 33, 0.08) 62%, rgba(1, 3, 5, 0.01)) left top 83px / 100% 492px no-repeat,
+      linear-gradient(180deg, transparent, rgba(7, 29, 23, 0.08) 18%, rgba(7, 29, 23, 0.38) 40%, rgba(7, 29, 23, 0.79) 64%, rgba(7, 29, 23, 0.96) 82%, var(--hero-base) 100%) left top 330px / 100% 245px no-repeat;
+  }
+
+  .hero-content {
+    width: calc(100% - 40px);
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-block: 334px 80px;
+  }
+
+  .hero-copy {
+    padding-inline: 4px;
+  }
+
+  .hero-title {
+    font-size: clamp(26px, 7.7vw, 30px);
+    line-height: 1.07;
+  }
+
+  .hero-subject,
+  .hero-subject > span,
+  .hero-city,
+  .hero-title-line,
+  .hero-intro > span {
+    display: block;
+  }
+
+  .hero-title .text-gold-plate {
+    --plat-text-fill: linear-gradient(166deg, var(--plat-text-mid-dark), var(--plat-text-midpoint) 33%, var(--plat-text-shadow) 100%);
+  }
+
+
+  .hero-intro {
+    max-width: 44em;
+    margin-top: 24px;
+    font-size: 16px;
+    line-height: 1.22;
+    color: var(--color-copy);
+  }
+
+  .hero-intro > span { text-wrap: balance; }
+  .hero-intro > span + span { margin-top: 0.3em; }
+
+  .hero-project-note {
+    max-width: 58ch;
+    margin-top: 10px;
+    color: var(--color-legal);
+    font-family: var(--font-legal);
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .hero-actions {
+    display: grid;
+    gap: 13px;
+    margin-top: 26px;
+  }
+
+  .hero-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 52px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: clamp(20px, 2vw, 22px);
+    line-height: 1.22;
+    text-align: center;
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+
+  @media (hover: hover) {
+    .hero-btn:hover {
+      background-image: linear-gradient(110deg, rgb(249 239 216 / 9%), rgb(249 239 216 / 18%) 45%, rgb(215 196 159 / 8%)), var(--hero-btn-fill);
+      box-shadow: inset 0 0 0 1px rgb(252 238 208 / 88%);
+    }
+  }
+
+  .hero-btn:focus-visible {
+    outline: 2px solid #f0dfbc;
+    outline-offset: 3px;
+  }
+
+  .hero-btn--primary {
+    color: #10241e;
+    --hero-btn-fill: var(--gradient-plat-contact-button);
+    background: var(--hero-btn-fill);
+  }
+
+  .hero-btn--secondary {
+    color: var(--color-action-ink);
+    --hero-btn-fill: linear-gradient(var(--color-cta-dark), var(--color-cta-dark));
+    background: var(--color-cta-dark);
+  }
+
+  .hero-cards {
+    display: grid;
+    gap: 12px;
+    margin-top: 62px;
+    list-style: none;
+  }
+
+  .hero-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 106px;
+    padding: 11px 17px;
+    border-radius: 9px;
+    background: var(--color-tile);
+  }
+
+  .hero-card h2 {
+    --plat-text-fill: linear-gradient(160deg, #d9cbb1, #c5b394 64%, #ae9b79);
+    font-size: 17px;
+    line-height: 1.22;
+  }
+
+  .hero-card p {
+    margin-top: 3px;
+    color: var(--color-card-copy);
+    font-size: 14px;
+    line-height: 1.22;
+  }
+
+  .hero-news {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+    padding-right: 22px;
+  }
+
+  .hero-card:nth-child(2) p { text-wrap: balance; }
+
+  .hero-card:not(.hero-news) h2 {
+    font-size: clamp(18px, 1.4vw, 20px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .hero-card:not(.hero-news) p {
+    margin-top: 5px;
+    line-height: 1.2;
+  }
+
+  @media (max-width: 639px) {
+    .hero-card:not(.hero-news) p { line-height: 1; }
+  }
+
+  .hero-news > a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: 100%;
+    align-items: center;
+    column-gap: 8px;
+  }
+  .hero-card.hero-news {
+    position: relative;
+    background-image: linear-gradient(110deg, rgb(205 196 172 / 14%), rgb(197 190 169 / 8%) 60%, rgb(189 182 163 / 13%));
+  }
+  .hero-news a::after { box-shadow: inset 0 0 0 1px transparent; }
+  @media (hover: hover) {
+    .hero-news:hover a::after { box-shadow: inset 0 0 0 1px rgb(224 210 182 / 53%); }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .hero-news a::after, .hero-news :is(.channel-desktop, .channel-plane) { transition: box-shadow 180ms ease, transform 180ms ease; }
+    .hero-news:hover :is(.channel-desktop, .channel-plane) { transform: translate(1px, -1px); }
+  }
+  .hero-news a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .hero-news:has(a:focus-visible) { outline: 1px solid #c9b38e; }
+  .hero-news a { border-radius: inherit; }
+  .hero-news h2 { grid-column: 1 / -1; }
+  .channel-desktop { display: none; }
+  .channel-plane { grid-column: 2; grid-row: 2; align-self: center; width: 27px; height: 27px; }
+  @media (width < 1024px) {
+    .hero-card.hero-news { padding: 12px 18px; }
+    .hero-news > a { row-gap: 5px; }
+    .hero-news p { grid-column: 1; grid-row: 2; margin-top: 0; }
+  }
+  @media (min-width: 640px) {
+    .channel-plane { display: none; }
+    .channel-desktop { display: block; grid-column: 2; grid-row: 2; align-self: end; width: 35px; height: auto; }
+  }
+  @media (max-width: 420px) { .hero-news .channel-detail { display: none; } }
+
+  @media (width < 640px) {
+    .hero-title { font-size: 34px; }
+    .hero-title-line { font-size: 30px; }
+  }
+
+  @media (min-width: 640px) {
+    .hero-art {
+      height: 675px;
+    }
+
+    .hero-art img {
+      inset-block: 104px 0;
+      height: calc(100% - 104px);
+    }
+
+    .hero-art::before {
+      content: none;
+    }
+
+    .hero-art::after {
+      background:
+        linear-gradient(180deg, rgba(7, 21, 52, 0.62), rgba(5, 15, 33, 0.22) 62%, rgba(1, 3, 5, 0.01)),
+        linear-gradient(180deg, var(--hero-base) 26%, rgba(7, 29, 23, 0.1) 48%, rgba(7, 29, 23, 0.2) 72%, var(--hero-base)),
+        linear-gradient(90deg, rgba(7, 29, 23, 0.83), rgba(7, 29, 23, 0.756) 34.527%, rgba(7, 29, 23, 0.35) 52%, transparent);
+    }
+
+    .hero-content {
+      width: calc(100% - 2 * clamp(32px, 5.556%, 80px));
+      padding-top: 260px;
+    }
+
+    .hero-copy {
+      padding-inline: 0;
+    }
+
+    .hero-title {
+      font-size: clamp(36px, 5.2vw, 48px);
+    }
+
+    .hero-subject > span {
+      display: inline;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .hero-btn--primary {
+      min-width: 250px;
+    }
+
+    .hero-btn--secondary {
+      min-width: 185px;
+    }
+
+    .hero-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 64px;
+      @media (width < 768px) {
+        margin-top: 90px;
+      }
+    }
+
+    .hero-news {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-art {
+      height: 942px;
+    }
+
+    .hero-art img {
+      inset-block-start: 173px;
+      height: calc(100% - 173px);
+    }
+
+    .hero-content {
+      padding-block: 232px 94px;
+    }
+
+    .hero-title {
+      font-size: clamp(44px, 3.889vw, 56px);
+    }
+
+    .hero-intro {
+      margin-top: 28px;
+    }
+
+    .hero-btn {
+      padding-inline: 30px;
+    }
+
+    .hero-btn--primary {
+      min-width: 300px;
+    }
+
+    .hero-btn--secondary {
+      min-width: 213px;
+    }
+
+    .hero-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: clamp(96px, 9.93vw, 143px);
+    }
+
+    .hero-card {
+      min-height: 120px;
+      padding: 19px;
+      background: var(--hero-card-surface);
+    }
+
+    .hero-card h2 {
+      font-size: 20px;
+    }
+
+    .hero-card p {
+      margin-top: 10px;
+    }
+
+
+    .hero-news p { grid-column: 1; grid-row: 2; }
+    .hero-news {
+      grid-column: auto;
+      padding-right: clamp(19px, 2.5vw, 36px);
+    }
+  }
+
+  @media (1024px <= width < 1200px) {
+    .hero-art {
+      height: 780px;
+    }
+
+    .hero-art img {
+      inset-block-start: 125px;
+      height: calc(100% - 125px);
+    }
+
+    .hero-content {
+      padding-block: 196px 64px;
+    }
+
+    .hero-cards {
+      gap: 16px;
+      margin-top: 64px;
+    }
+
+    .hero-card {
+      padding: 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-btn {
+      transition: none;
+    }
+  }
+</style>
