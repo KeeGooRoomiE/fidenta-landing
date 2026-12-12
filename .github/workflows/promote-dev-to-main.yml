@@ -1,23 +1,23 @@
-# Продвижение: stage → main
+# Продвижение: dev → main
 #
-# Ручной запуск: Actions → «Promote: stage → main» → Run workflow.
+# Ручной запуск: Actions → «Promote: dev → main» → Run workflow.
 # Что делает:
-#   1. Сливает ветку stage в main (merge --no-ff — всегда явный коммит продвижения)
+#   1. Сливает ветку dev в main (merge --no-ff — всегда явный коммит продвижения)
 #   2. Пушит main
-#   3. Запускает деплой main (через workflow_dispatch воркфлоу Deploy)
+#   3. Запускает workflow деплоя main на VPS
 #   4. Шлёт уведомление в Telegram о продвижении
 #
-# Особенности те же, что у promote-dev-to-stage.yml:
+# Особенности GitHub Actions:
 #   - Кнопка «Run workflow» видна, только если файл на дефолтной ветке репо.
 #   - Деплой запускается явно через `gh workflow run` (GITHUB_TOKEN не триггерит его сам).
 
-name: "Promote: stage → main"
+name: "Promote: dev → main"
 
 on:
   workflow_dispatch:
 
 concurrency:
-  group: promote-stage-main
+  group: promote-dev-main
   cancel-in-progress: false
 
 permissions:
@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   promote:
-    name: Merge stage → main
+    name: Merge dev → main
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -43,13 +43,13 @@ jobs:
           git config user.name "fidenta-pipeline[bot]"
           git config user.email "actions@github.com"
 
-      - name: Слить stage в main
+      - name: Слить dev в main
         run: |
-          git fetch origin stage
-          if git merge --no-ff origin/stage -m "Promote: stage → main (run #${{ github.run_number }})"; then
+          git fetch origin dev
+          if git merge --no-ff origin/dev -m "Promote: dev → main (run #${{ github.run_number }})"; then
             echo "Слияние выполнено (или ветка уже актуальна)."
           else
-            echo "::error::Конфликт слияния stage → main. Разреши вручную и запусти снова."
+            echo "::error::Конфликт слияния dev → main. Разреши вручную и запусти снова."
             git merge --abort || true
             exit 1
           fi
@@ -61,8 +61,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh workflow run deploy.yml --ref main \
-            || echo "::warning::Не удалось запустить Deploy автоматически. Запусти вручную: Actions → Deploy → Run workflow (ветка main)."
+          gh workflow run deploy.yml --ref main
 
       - name: Уведомление в Telegram
         if: always()
@@ -79,9 +78,9 @@ jobs:
           fi
 
           if [ "$JOB_STATUS" = "success" ]; then
-            TEXT=$(printf '🚀 Продвижение: stage → main\n\n✅ main обновлён кодом из stage, запущен деплой продакшена.\n🌐 https://keegooroomie.github.io/fidenta-landing/\n👤 Запустил: %s' "$ACTOR")
+            TEXT=$(printf '🚀 Продвижение: dev → main\n\n✅ main обновлён кодом из dev, запущен деплой на VPS.\n🌐 https://uk-fidenta.ru/\n👤 Запустил: %s' "$ACTOR")
           else
-            TEXT=$(printf '🚀 Продвижение: stage → main\n\n❌ Не выполнено — проверь логи.\nВозможные причины: конфликт слияния или нет ветки main.\n👤 %s\n📋 %s' "$ACTOR" "$RUN_URL")
+            TEXT=$(printf '🚀 Продвижение: dev → main\n\n❌ Не выполнено — проверь логи.\nВозможные причины: конфликт слияния или нет ветки main.\n👤 %s\n📋 %s' "$ACTOR" "$RUN_URL")
           fi
 
           RESPONSE=$(curl -s -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \

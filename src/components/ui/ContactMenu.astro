@@ -1,11 +1,16 @@
 ---
 import { phones } from '../../data/site';
 
-const { label } = Astro.props;
+interface Props {
+  label: string;
+  primary?: boolean;
+}
+
+const { label, primary = false } = Astro.props;
 ---
 
 <details class="contact-choice">
-  <summary class="plat-action plat-outline">
+  <summary class:list={['plat-action', primary ? 'btn-plat contact-choice-primary' : 'plat-outline']}>
     <span>{label}</span>
   </summary>
   <div class="contact-choice-options">
@@ -18,6 +23,7 @@ const { label } = Astro.props;
   .contact-choice { position: relative; width: 100%; font-family: var(--font-accent); }
   summary { width: 100%; list-style: none; }
   summary::-webkit-details-marker { display: none; }
+  .contact-choice-primary { color: #000; }
   .contact-choice-options { position: absolute; z-index: 20; top: calc(100% + 8px); inset-inline: 0; padding: 6px; border: 1px solid #766e5c; border-radius: 9px; background: var(--surface-60); backdrop-filter: blur(12px); }
   a { display: block; padding: 10px 14px; border-radius: 5px; font-size: 18px; }
   a:is(:hover, :focus-visible) { background: var(--surface-90); }

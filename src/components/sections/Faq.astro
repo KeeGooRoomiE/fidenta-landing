@@ -50,7 +50,7 @@ const extraQuestions = [
         <div class="faq-visual w-full" aria-hidden="true">
           <img src={`${base}images/faq-illustration-plat.png`} width="720" height="480" alt="" loading="lazy" decoding="async" />
         </div>
-        <p class="mb-4 mt-3 font-accent text-lg text-copy">Не нашли свой вопрос?<br class="lg:hidden" />{' '}Обсудим вашу задачу</p>
+        <p class="mb-4 mt-3 font-accent text-base text-copy">Не нашли свой вопрос?<br class="lg:hidden" />{' '}Обсудим вашу задачу</p>
         <div class="faq-contact-action w-full text-plat-dense">
           <ContactMenu label="Задать вопрос специалисту" />
         </div>
@@ -65,12 +65,12 @@ const extraQuestions = [
               <span>{question}</span>
               <span class="faq-plus text-gold-plate text-plat-dense" aria-hidden="true">+</span>
             </summary>
-            <p class="mx-5 border-t border-cream/20 pb-5 pt-3 font-accent text-base leading-snug text-copy md:text-lg">{answer.replace(/\.$/, "")}</p>
+            <p class="mx-5 border-t border-cream/20 pb-5 pt-3 font-accent text-sm leading-snug text-card-copy">{answer.replace(/\.$/, "")}</p>
           </details>
         ))}
       </div>
 
-      <button type="button" class="faq-more plat-action plat-outline" data-faq-more aria-expanded="false">Показать ещё вопросы</button>
+      <button type="button" class="faq-more plat-action" data-faq-more aria-expanded="false"><span>Показать ещё вопросы</span></button>
     </div>
 
 
@@ -81,6 +81,9 @@ const extraQuestions = [
   .faq-section { background: #071f18; }
   .faq-layout { grid-template-areas: 'intro' 'list' 'contact'; }
   .faq-more { width: min(100%, 300px); justify-self: center; align-self: end; cursor: pointer; }
+  .faq-more.plat-action,
+  .faq-more.plat-action:is(:hover, :focus-visible) { background-color: transparent; }
+  .faq-more:hover span { text-decoration: underline; text-underline-offset: 3px; }
   .faq-sidebar { display: contents; }
   .faq-list { grid-area: list; display: grid; gap: 16px; }
   .faq-layout { reading-flow: grid-rows; }
@@ -119,12 +122,13 @@ const extraQuestions = [
   const faq = document.querySelector<HTMLElement>('#faq');
   if (faq) {
     const more = faq.querySelector<HTMLButtonElement>('[data-faq-more]')!;
+    const moreLabel = more.querySelector('span')!;
     const extras = faq.querySelectorAll<HTMLDetailsElement>('[data-faq-extra]');
     more.addEventListener('click', () => {
       const expanded = more.getAttribute('aria-expanded') === 'true';
       extras.forEach(item => { item.hidden = expanded; if (expanded) item.open = false; });
       more.setAttribute('aria-expanded', String(!expanded));
-      more.textContent = expanded ? 'Показать ещё вопросы' : 'Скрыть дополнительные вопросы';
+      moreLabel.textContent = expanded ? 'Показать ещё вопросы' : 'Скрыть дополнительные вопросы';
     });
   }
 </script>

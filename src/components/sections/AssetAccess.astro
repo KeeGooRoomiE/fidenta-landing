@@ -10,7 +10,7 @@ const occlusion = (index: number) => index === 2
 
 <section id="asset" class="asset-puzzle" data-investment-puzzle aria-labelledby="investment-title">
   <div class="investment-viewport" data-puzzle-viewport aria-hidden="true"></div>
-  <div class="investment-container">
+  <div class="investment-container container-page">
     <div data-puzzle-marker aria-hidden="true"></div>
     <div class="investment-stage" data-puzzle-pin>
       <div class="investment-heading">
@@ -22,14 +22,11 @@ const occlusion = (index: number) => index === 2
 
       <div class="investment-grid">
         <div class="investment-copy">
-          <p>Фидента объединяет участников вокруг проектов коммерческой недвижимости. Каждая доля становится частью общего капитала, необходимого для реализации проекта<span class="investment-end">.</span></p>
-          <div id="investment-details" class="investment-details">
-            <p tabindex="-1">Капитал направляют в торговые помещения, склады, сервисные и другие коммерческие объекты с потенциалом арендного дохода и роста стоимости. Для нас недвижимость — долгосрочный актив. Её ценность раскрывают грамотное использование, профессиональное управление и развитие</p>
+          <p>Фидента объединяет участников вокруг проектов коммерческой недвижимости. На примере логистического комплекса показываем, как из отдельных долей складывается общий капитал</p>
+          <div class="investment-copy-details" id="investment-copy-details">
+            <p>Каждая доля составляет часть общего капитала, необходимого <span class="investment-copy-phrase">для реализации проекта</span>. Капитал направляют в торговые помещения, склады, сервисные и другие коммерческие объекты с потенциалом арендного дохода и роста стоимости. <span class="investment-copy-phrase">Для нас</span> недвижимость — долгосрочный актив. <span class="investment-copy-phrase">Её ценность</span> раскрывают грамотное использование, профессиональное управление и развитие</p>
           </div>
-          <button type="button" class="investment-more" data-puzzle-expand aria-expanded="false" aria-controls="investment-details">
-            <span class="text-gold-plate text-plat-dense" data-puzzle-expand-label>читать далее</span>
-            <span class="investment-chevron" aria-hidden="true"></span>
-          </button>
+          <button type="button" class="investment-copy-toggle" data-investment-copy-toggle aria-controls="investment-copy-details" aria-expanded="false">Читать далее</button>
         </div>
 
         <div class="investment-demo-track">
@@ -113,10 +110,9 @@ const occlusion = (index: number) => index === 2
               <span class="plat-card-heading">Согласования</span>
               <span class="plat-card-heading">Подрядчики</span>
               <span class="plat-card-heading">Инфраструктура</span>
-              <picture class="plat-outline">
-                <source media="(min-width: 1024px)" srcset={`${base}images/investment-puzzle/bridge-desktop.svg`} width="58" height="25" />
-                <img src={`${base}images/investment-puzzle/bridge-mobile.svg`} width="48" height="22" alt="" />
-              </picture>
+              <div class="investment-bridge plat-outline">
+                <img src={`${base}images/header/bridge-asset-3.svg`} width="663" height="296" alt="" />
+              </div>
             </div>
 
             </div>
@@ -143,7 +139,7 @@ const occlusion = (index: number) => index === 2
     --puzzle-background: var(--color-investment-surface);
     --puzzle-edge: rgba(255, 241, 217, 0.6);
     --investment-gold: linear-gradient(177deg, rgba(255, 241, 217, 0.87) 25.714%, rgba(168, 133, 72, 0.87) 120.56%);
-    --investment-label-plat: linear-gradient(155deg, #d0bc97, #bfaa82);
+    --investment-control-color: #d3c3a5;
     padding-block: 20px 56px;
     color: var(--color-fg);
     background: linear-gradient(to bottom, var(--puzzle-background) calc(100% - 56px), color-mix(in srgb, var(--puzzle-background), var(--color-canvas)) calc(100% - 34px), var(--color-canvas)), var(--color-canvas);
@@ -162,9 +158,15 @@ const occlusion = (index: number) => index === 2
   }
 
   .investment-container {
-    width: calc(100% - 40px);
-    max-width: 1280px;
-    margin-inline: auto;
+    padding-inline: calc(1.5rem * var(--desktop-reference-zoom, 1));
+  }
+
+  @media (1440px <= width < 1600px) {
+    .investment-container { max-width: calc(70rem * var(--desktop-reference-zoom, 1)); }
+  }
+
+  @media (min-width: 1600px) {
+    .investment-container { max-width: calc(80rem * var(--desktop-reference-zoom, 1)); }
   }
 
   .investment-heading {
@@ -180,6 +182,10 @@ const occlusion = (index: number) => index === 2
     font-family: var(--font-eyebrow);
     letter-spacing: -0.01em;
     text-transform: uppercase;
+  }
+
+  @media (640px <= width < 1024px) {
+    .investment-eyebrow { font-size: 14px; line-height: 1.25rem; }
   }
 
   .investment-eyebrow::before {
@@ -226,24 +232,24 @@ const occlusion = (index: number) => index === 2
   }
 
   @media (width < 1024px) {
-    [data-puzzle-expanded] .investment-demo-track {
+    [data-puzzle-demo-layout] .investment-demo-track {
       display: block;
       grid-column: 1 / -1;
     }
 
-    [data-puzzle-expanded] [data-puzzle-demo-marker] {
+    [data-puzzle-demo-layout] [data-puzzle-demo-marker] {
       display: block;
       height: 0;
     }
 
-    [data-puzzle-expanded] .investment-demo {
+    [data-puzzle-demo-layout] .investment-demo {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       row-gap: 10px;
       background: var(--puzzle-background);
     }
 
-    [data-puzzle-expanded] .investment-demo > * {
+    [data-puzzle-demo-layout] .investment-demo > * {
       grid-area: auto;
     }
   }
@@ -254,47 +260,40 @@ const occlusion = (index: number) => index === 2
     line-height: 1.23;
   }
 
-  .investment-details p {
-    margin-top: 7px;
-    scroll-margin-top: 88px;
+  .investment-copy-details p { margin-top: 0.4em; }
+  .investment-copy-toggle { display: none; }
+
+  @media (width < 640px) {
+    .investment-copy-phrase { white-space: nowrap; }
+    :is([data-puzzle-motion], [data-puzzle-demo-motion]) .investment-stage:has(.investment-copy[data-expanded])
+      :is(.investment-eyebrow, .investment-directions, .investment-disclaimer) {
+      display: none;
+    }
+    .investment-stage:has(.investment-copy[data-expanded]) .investment-picture {
+      width: var(--investment-expanded-picture-width, 100%);
+      margin-inline: auto;
+    }
   }
 
-  .investment-more {
-    display: none;
-    min-height: 36px;
-    padding: 0 8px 0 0;
-    align-items: center;
-    gap: 8px;
-    color: #d9bc83;
-    text-align: left;
-    cursor: pointer;
-    scroll-margin-top: 98px;
+  @media (width < 640px) {
+    [data-puzzle-ready] .investment-copy-toggle {
+      display: inline-block;
+      margin-top: 0.35em;
+      color: var(--investment-control-color);
+      background: transparent;
+      font: inherit;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      cursor: pointer;
+    }
+
+    [data-puzzle-ready] .investment-copy:not([data-expanded]) .investment-copy-details {
+      display: none;
+    }
   }
 
-  .investment-more:hover [data-puzzle-expand-label],
-  .investment-more:focus-visible [data-puzzle-expand-label] {
-    text-decoration: underline #b9a274;
-    text-underline-offset: 3px;
-  }
-
-  [data-puzzle-ready] .investment-more {
-    display: inline-flex;
-  }
-
-  [data-puzzle-ready]:not([data-puzzle-expanded]) .investment-details {
-    display: none;
-  }
-
-  .investment-chevron {
-    width: 7px;
-    height: 7px;
-    border: solid currentColor;
-    border-width: 0 1px 1px 0;
-    transform: translateY(-2px) rotate(45deg);
-  }
-
-  [data-puzzle-expanded] .investment-chevron {
-    transform: translateY(2px) rotate(225deg);
+  @media (1024px <= width < 1440px) {
+    .investment-copy { font-size: 14px; }
   }
 
   .investment-capital {
@@ -308,7 +307,7 @@ const occlusion = (index: number) => index === 2
   }
 
   .investment-capital-label {
-    --plat-text-fill: var(--investment-label-plat);
+    color: var(--investment-control-color);
     font-size: clamp(16px, 4.4vw, 18px);
     line-height: 1.15;
   }
@@ -363,14 +362,14 @@ const occlusion = (index: number) => index === 2
     font-size: 11px;
   }
 
-  [data-puzzle-ready]:not([data-puzzle-expanded]) .investment-end { display: none; }
   .investment-visual { display: contents; }
   .investment-picture { position: relative; }
 
   .investment-board figcaption {
     margin-bottom: 7px;
     color: var(--color-copy);
-    font-size: clamp(9px, 2.55vw, 10px);
+    font: 11px/1.2 var(--font-legal);
+    letter-spacing: 0.02em;
     text-transform: uppercase;
   }
 
@@ -406,7 +405,6 @@ const occlusion = (index: number) => index === 2
   }
 
   .investment-directions {
-    --plat-text-fill: var(--investment-label-plat);
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -417,7 +415,7 @@ const occlusion = (index: number) => index === 2
     padding: 9px 12px;
     border-radius: 9px;
     background: var(--surface-60);
-    color: #ebd6b0;
+    color: var(--investment-control-color);
     font-size: clamp(14px, 3.8vw, 16px);
     line-height: 1.16;
   }
@@ -428,7 +426,7 @@ const occlusion = (index: number) => index === 2
   .investment-directions span:nth-child(4) { grid-area: infrastructure; }
   .investment-directions span:nth-child(even) { text-align: right; }
 
-  .investment-directions picture {
+  .investment-bridge {
     grid-area: logo;
     display: flex;
     align-items: center;
@@ -437,6 +435,8 @@ const occlusion = (index: number) => index === 2
     min-height: 45px;
     border-radius: 9px;
   }
+
+  .investment-bridge img { width: 48px; height: auto; }
 
   .investment-disclaimer-terms { margin: 5px 4px 0; }
 
@@ -453,20 +453,12 @@ const occlusion = (index: number) => index === 2
     scroll-margin-top: 88px;
   }
 
-  @media (640px <= width < 1024px) {
-    .investment-container {
-      max-width: 680px;
-    }
-  }
-
   @media (width < 1024px) and (max-height: 740px) {
     .asset-puzzle { padding-top: 12px; }
     .investment-heading { margin-bottom: 6px; padding-top: 5px; }
     .investment-eyebrow { line-height: 1.12; }
     .investment-heading h2 { margin-top: 5px; }
     .investment-grid { gap: 7px; }
-    .investment-copy { font-size: 14px; line-height: 1.15; }
-    .investment-more { min-height: 32px; }
     .investment-capital { min-height: 105px; padding-block: 8px; line-height: 1.1; }
     .investment-amount { margin-top: 5px; }
     .investment-amount > :first-child { font-size: clamp(25px, 7.5vw, 32px); }
@@ -478,7 +470,7 @@ const occlusion = (index: number) => index === 2
     .investment-board figcaption { margin-bottom: 4px; line-height: 1.12; }
     .investment-scene { padding-block: 4px; }
     .investment-directions { min-height: 50px; padding-block: 4px; }
-    .investment-directions picture { min-height: 34px; }
+    .investment-bridge { min-height: 34px; }
     .investment-disclaimer-terms,
     .investment-disclaimer { font-size: 9px; line-height: 1.25; }
   }
@@ -489,12 +481,14 @@ const occlusion = (index: number) => index === 2
     [data-puzzle-tight] .investment-capital { padding-block: 8px; }
     [data-puzzle-tight] .investment-board figcaption { margin-bottom: 4px; }
     [data-puzzle-tight] .investment-scene { padding-block: 4px; }
+    [data-puzzle-tight] .investment-picture {
+      width: min(var(--investment-expanded-picture-width, 100%), calc(clamp(105px, var(--investment-room) - 430px, 120px) * 1880 / 836));
+      margin-inline: auto;
+    }
     [data-puzzle-tight] .investment-directions { min-height: 50px; padding-block: 4px; }
 
     [data-puzzle-short] .investment-heading { margin-bottom: 5px; }
     [data-puzzle-short] .investment-grid { gap: 4px; }
-    [data-puzzle-short] .investment-copy { font-size: 13px; }
-    [data-puzzle-short] .investment-more { min-height: 28px; }
     [data-puzzle-short] .investment-directions { min-height: 40px; }
   }
 
@@ -508,8 +502,6 @@ const occlusion = (index: number) => index === 2
     }
 
     .investment-copy { grid-column: 1 / -1; }
-    .investment-copy > p { display: inline; }
-    .investment-more { min-height: 30px; }
     .investment-capital { grid-area: 2 / 1 / 4; }
 
     .investment-amount > :first-child {
@@ -529,10 +521,6 @@ const occlusion = (index: number) => index === 2
     .asset-puzzle {
       padding-top: 48px;
       scroll-margin-top: 112px;
-    }
-
-    .investment-container {
-      width: calc(100% - 2 * clamp(32px, 5.556%, 80px));
     }
 
     .investment-heading {
@@ -556,21 +544,7 @@ const occlusion = (index: number) => index === 2
       display: none;
     }
 
-    /* Keep the capital card aligned as the desktop text opens. */
-    [data-puzzle-ready]:not([data-puzzle-expanded]) .investment-details {
-      display: block;
-      visibility: hidden;
-    }
-    .investment-copy { display: flex; flex-direction: column; align-items: flex-start; }
-    [data-puzzle-ready]:not([data-puzzle-expanded]) .investment-more { order: -1; }
-    [data-puzzle-ready]:not([data-puzzle-expanded]) .investment-copy > p { order: -2; }
-    .investment-copy {
-      grid-area: 1 / 1;
-      font-size: clamp(16px, 1.05vw, 20px);
-      line-height: 1.3;
-    }
-
-
+    .investment-copy { grid-area: 1 / 1; }
 
     .investment-grid {
       display: grid;
@@ -613,11 +587,12 @@ const occlusion = (index: number) => index === 2
 
     .investment-visual {
       grid-area: 1 / 2 / 4;
+      align-self: stretch;
       display: flex;
       flex-direction: column;
       gap: 5px;
     }
-    .investment-visual > .investment-directions { align-self: stretch; }
+    .investment-visual > .investment-directions { align-self: stretch; margin-top: auto; }
     .investment-board {
       width: 100%;
       align-self: start;
@@ -652,12 +627,14 @@ const occlusion = (index: number) => index === 2
       margin-right: 8px;
     }
 
-    .investment-directions picture {
+    .investment-bridge {
       width: 58px;
       min-height: 25px;
     }
 
-    .investment-directions picture::after {
+    .investment-bridge img { width: 100%; }
+
+    .investment-bridge::after {
       display: none;
     }
 

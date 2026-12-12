@@ -43,8 +43,10 @@
 
   /* --- Нейтрали (текст) -------------------------------------------- */
   --color-fg: #EDEAE0;           /* text: основной текст                    → text-fg       */
-  --color-copy: #B8C2B8;
-  --color-legal: #91A79D;
+  --color-copy: #D6D9D3;
+  --color-card-copy: #BEC9BF;
+  --color-legal: #94A49A;
+  --color-action-ink: #CEBEA0;
   --color-fg-dim: #D4D4D4;       /* нейтральный (не кремовый) светлый текст — встречается
                                      в отдельных блоках (напр. «Крупный актив»), светлее
                                      muted, но холоднее/темнее fg      → text-fg-dim   */
@@ -107,6 +109,12 @@
   html {
     color-scheme: only dark;
     scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+
+  html[data-investment-scroll-hold] {
+    overflow-y: hidden;
+    overscroll-behavior-y: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -235,7 +243,11 @@
   letter-spacing: -0.01em;
   font-size: 1rem;
   line-height: 1.5rem;
-  @media (min-width: 768px) {
+  @media (640px <= width < 1024px) {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  @media (min-width: 1024px) {
     font-size: 1.25rem;
     line-height: 1.75rem;
   }
@@ -256,15 +268,11 @@
   }
 }
 
-/* Подзаголовок (lead) под H2: Forum 16 → 20px. */
+/* Подзаголовок (lead) под H2: Forum 16px. */
 @utility text-lead {
   font-family: var(--font-accent);
   font-size: 1rem;
   line-height: 1.375;
-  @media (min-width: 768px) {
-    font-size: 1.25rem;
-    line-height: 1.35;
-  }
 }
 
 /* Тонкая золотая линия (hairline, рамка-разделитель, маркер списка): градиент «Plat» как фон. */
@@ -420,7 +428,7 @@
   padding: 6px 12px;
   border-radius: 9px;
   background-color: var(--surface-40);
-  color: #cebea0;
+  color: var(--color-action-ink);
   font: 18px/1.15 var(--font-accent);
   text-align: center;
   cursor: pointer;

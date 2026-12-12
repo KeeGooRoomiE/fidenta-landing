@@ -2,12 +2,12 @@
 const assets = `${import.meta.env.BASE_URL}images/hero/`;
 const cards = [
   {
-    title: 'Реальные объекты',
-    description: 'Коммерческая недвижимость: действующие объекты, реконструкция, управление и развитие',
+    title: 'Действующие объекты',
+    description: 'Коммерческая недвижимость: реконструкция, сдача в аренду, управление и развитие объектов',
   },
   {
     title: 'Что делает Фидента',
-    description: 'Подбираем объект, оцениваем затраты, организуем работы и ведём расчёты с арендаторами',
+    description: 'Подбираем объект, оцениваем затраты. Работы, подрядчиков и\u00a0документы берём на\u00a0себя',
   },
 ];
 ---
@@ -35,17 +35,17 @@ const cards = [
       </h1>
 
       <p class="hero-intro">
-        <span><span>Помогаем инвесторам</span> <span>выбрать объект</span> <span>и оценить расходы до сделки</span></span>
-        <span><span>Собственникам — найти арендаторов</span> <span>и организовать обслуживание здания</span></span>
+        <span>Помогаем инвесторам выбрать объект и&nbsp;оценить расходы до&nbsp;сделки</span>
+        <span>Собственникам — найти арендаторов и&nbsp;организовать обслуживание здания</span>
       </p>
     </div>
 
     <div class="hero-actions">
       <a href="#cta" data-cta-audience="investor" aria-describedby="hero-project-note" class="hero-btn hero-btn--primary">Обсудить инвестиции</a>
-      <a href="#cta" data-cta-audience="owner" class="hero-btn hero-btn--secondary plat-outline"><span class="text-fg">Я собственник</span></a>
+      <a href="#cta" data-cta-audience="owner" aria-describedby="hero-project-note" class="hero-btn hero-btn--secondary plat-outline">Я собственник</a>
     </div>
 
-    <p class="hero-project-note" id="hero-project-note">Если есть подходящий объект, пришлём карточку с адресом, арендатором и условиями участия</p>
+    <p class="hero-project-note" id="hero-project-note">Оставьте номер — перезвоним и обсудим вашу задачу</p>
 
     <ul class="hero-cards">
       {cards.map(({ title, description }) => (
@@ -166,16 +166,18 @@ const cards = [
     margin-top: 24px;
     font-size: 16px;
     line-height: 1.22;
-    color: #dedede;
+    color: var(--color-copy);
   }
 
-  .hero-intro > span > span { display: inline-block; max-width: 100%; }
+  .hero-intro > span { text-wrap: balance; }
+  .hero-intro > span + span { margin-top: 0.3em; }
 
   .hero-project-note {
     max-width: 58ch;
     margin-top: 10px;
-    color: var(--color-copy);
-    font-size: 16px;
+    color: var(--color-legal);
+    font-family: var(--font-legal);
+    font-size: 12px;
     line-height: 1.3;
   }
 
@@ -192,7 +194,7 @@ const cards = [
     height: 52px;
     padding: 8px 12px;
     border-radius: 9px;
-    font-size: 20px;
+    font-size: clamp(20px, 2vw, 22px);
     line-height: 1.22;
     text-align: center;
     box-shadow: inset 0 0 0 1px transparent;
@@ -217,7 +219,7 @@ const cards = [
   }
 
   .hero-btn--secondary {
-    color: var(--color-fg);
+    color: var(--color-action-ink);
     --hero-btn-fill: linear-gradient(var(--color-cta-dark), var(--color-cta-dark));
     background: var(--color-cta-dark);
   }
@@ -230,6 +232,9 @@ const cards = [
   }
 
   .hero-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     min-height: 106px;
     padding: 11px 17px;
     border-radius: 9px;
@@ -244,16 +249,34 @@ const cards = [
 
   .hero-card p {
     margin-top: 3px;
-    font-size: 16px;
+    color: var(--color-card-copy);
+    font-size: 14px;
     line-height: 1.22;
   }
 
   .hero-news {
     display: flex;
     align-items: flex-start;
-    justify-content: space-between;
+    justify-content: center;
     gap: 8px;
     padding-right: 22px;
+  }
+
+  .hero-card:nth-child(2) p { text-wrap: balance; }
+
+  .hero-card:not(.hero-news) h2 {
+    font-size: clamp(18px, 1.4vw, 20px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .hero-card:not(.hero-news) p {
+    margin-top: 5px;
+    line-height: 1.2;
+  }
+
+  @media (max-width: 639px) {
+    .hero-card:not(.hero-news) p { line-height: 1; }
   }
 
   .hero-news > a {
@@ -280,14 +303,17 @@ const cards = [
   .hero-news a { border-radius: inherit; }
   .hero-news h2 { grid-column: 1 / -1; }
   .channel-desktop { display: none; }
-  .channel-plane { position: absolute; top: 44px; right: 20px; width: 29px; height: 29px; }
+  .channel-plane { grid-column: 2; grid-row: 2; align-self: center; width: 27px; height: 27px; }
   @media (width < 1024px) {
-    .hero-card.hero-news { padding: 12px 51px 12px 18px; }
-    .hero-news > a { display: block; }
-    .hero-news p { margin-top: 5px; }
+    .hero-card.hero-news { padding: 12px 18px; }
+    .hero-news > a { row-gap: 5px; }
+    .hero-news p { grid-column: 1; grid-row: 2; margin-top: 0; }
+  }
+  @media (min-width: 640px) {
+    .channel-plane { display: none; }
+    .channel-desktop { display: block; grid-column: 2; grid-row: 2; align-self: end; width: 35px; height: auto; }
   }
   @media (max-width: 420px) { .hero-news .channel-detail { display: none; } }
-  @media (max-width: 350px) { .hero-news p { font-size: 15px; } }
 
   @media (width < 640px) {
     .hero-title { font-size: 34px; }
@@ -330,10 +356,6 @@ const cards = [
 
     .hero-subject > span {
       display: inline;
-    }
-
-    .hero-intro {
-      font-size: 18px;
     }
 
     .hero-actions {
@@ -384,7 +406,6 @@ const cards = [
 
     .hero-intro {
       margin-top: 28px;
-      font-size: 20px;
     }
 
     .hero-btn {
@@ -417,12 +438,10 @@ const cards = [
 
     .hero-card p {
       margin-top: 10px;
-      color: #dedede;
     }
 
-    .channel-plane { display: none; }
-    .channel-desktop { display: block; grid-column: 2; grid-row: 1 / 3; align-self: end; }
-    .hero-news h2 { grid-column: 1; }
+
+    .hero-news p { grid-column: 1; grid-row: 2; }
     .hero-news {
       grid-column: auto;
       padding-right: clamp(19px, 2.5vw, 36px);
