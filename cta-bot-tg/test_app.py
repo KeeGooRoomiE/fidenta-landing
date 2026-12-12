@@ -18,8 +18,8 @@ class CtaTests(unittest.TestCase):
         self.fields = app.validate({
             "audience": "owner",
             "phone": "+7 (900) 000-00-00",
-            "name": "Тест",
-            "message": "Тестовая задача",
+            "name": "Тест <VIP>",
+            "message": "Тестовая задача & детали",
             "consent": True,
         })
 
@@ -47,8 +47,14 @@ class CtaTests(unittest.TestCase):
                 self.assertEqual(row["attempts"], 1)
                 self.assertIsNone(row["sent_at"])
             body = json.loads(request.data)
-            self.assertIn("Собственник - Тест", body["text"])
-            self.assertIn("Почта: Не указана", body["text"])
+            self.assertEqual(body["parse_mode"], "HTML")
+            self.assertEqual(
+                body["text"],
+                "<b>Новая заявка · Собственник</b>\n\n"
+                "<b>Тест &lt;VIP&gt;</b>\n"
+                "+7 (900) 000-00-00 · Почта не указана\n\n"
+                "<i>Тестовая задача &amp; детали</i>",
+            )
             return io.BytesIO(b'{"ok":true,"result":{"message_id":123}}')
 
         with patch.object(app, "urlopen", side_effect=fake_send):
