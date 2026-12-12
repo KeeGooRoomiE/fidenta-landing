@@ -121,6 +121,7 @@ jobs:
         id: build
         env:
           ASTRO_BASE_PATH: ${{ steps.config.outputs.base }}
+          PUBLIC_CTA_ENDPOINT: ${{ vars.PUBLIC_CTA_ENDPOINT }}
         run: pnpm build
 
       # 7. Пушим dist/ в нужную подпапку gh-pages.

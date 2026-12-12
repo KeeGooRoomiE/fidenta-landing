@@ -11,7 +11,7 @@ const base = process.env.ASTRO_BASE_PATH ?? '/fidenta-landing/';
 // https://astro.build/config
 export default defineConfig({
   // site + base формируют абсолютные URL (для sitemap, канонических ссылок и т.д.)
-  site: 'https://keegooroomie.github.io',
+  site: process.env.ASTRO_SITE_URL || 'https://keegooroomie.github.io',
   base,
 
   // 'static' — Static Site Generation: на выходе чистый HTML/CSS/JS в папке dist/.
