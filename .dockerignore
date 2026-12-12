@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!astro.config.mjs
+!tsconfig.json
+!package.json
+!pnpm-lock.yaml
+!public/
+!public/**
+!src/
+!src/**
+!cta-bot-tg/
+!cta-bot-tg/site.nginx.conf

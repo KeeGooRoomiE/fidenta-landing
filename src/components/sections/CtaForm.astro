@@ -5,10 +5,8 @@
 
   Слева — призыв и «Что будет дальше», справа — переключатель аудитории и форма.
 
-  ПЕРЕКЛЮЧАТЕЛЬ: сейчас меняет ТОЛЬКО ТЕКСТЫ блока (словарь copy ниже, ключи
-  investor / owner). Позже тот же выбор будет определять целевую почту
-  отправки (см. TODO(CTA) в скрипте внизу): аудитория уходит в форму скрытым
-  полем audience, на стороне отправки по ней выбирается получатель.
+  ПЕРЕКЛЮЧАТЕЛЬ обновляет тексты блока и скрытое поле audience.
+  Сервис CTA использует его для указания типа пользователя в уведомлении.
 
   ⚠️ В Figma нарисован только вариант «инвестор». Тексты варианта «собственник»
   (copy.owner) — ЧЕРНОВИК по смыслу сайта (баннер «Передайте недвижимость под
@@ -107,23 +105,22 @@ const copy = {
       <p class="text-lg leading-snug text-copy">Оставьте номер для обратного звонка. Если хотите связаться быстрее, позвоните нам или напишите в чат</p>
 
       <form id="cta-form" method="post" class="flex flex-col gap-3 md:gap-4">
-        {/* Аудитория уходит в отправку скрытым полем (TODO(CTA): по ней выбрать получателя) */}
         <input type="hidden" name="audience" value="investor" />
 
         <div class="grid gap-3 sm:grid-cols-2 md:gap-4">
           <label class="flex flex-col gap-2 text-base tracking-[0.013em] text-fg md:text-xl">
             Имя
-            <input name="name" autocomplete="name" placeholder="Как к вам обращаться" class="cta-input" />
+            <input name="name" maxlength="150" autocomplete="name" placeholder="Как к вам обращаться" class="cta-input" />
           </label>
           <label class="flex flex-col gap-2 text-base tracking-[0.013em] text-fg md:text-xl">
             Телефон *
-            <input name="phone" type="tel" required autocomplete="tel" placeholder="+7 (___) ___-__-__" class="cta-input" />
+            <input name="phone" maxlength="40" type="tel" required autocomplete="tel" placeholder="+7 (___) ___-__-__" class="cta-input" />
           </label>
         </div>
 
         <label class="flex flex-col gap-2 text-base tracking-[0.013em] text-fg md:text-xl">
           Электронная почта (по желанию)
-          <input name="client_email" type="email" autocomplete="email" placeholder="name@example.ru" class="cta-input" />
+          <input name="client_email" maxlength="254" type="email" autocomplete="email" placeholder="name@example.ru" class="cta-input" />
           <span class="text-sm text-copy">
             <span class="lg:hidden">Для документов или письменного ответа</span>
             <span class="hidden lg:inline">Если удобнее получить документы или ответ письменно</span>
@@ -132,7 +129,7 @@ const copy = {
 
         <label class="flex flex-col gap-2 text-base tracking-[0.013em] text-fg md:text-xl">
           Кратко о задаче (по желанию)
-          <textarea name="message" rows="3" data-t-placeholder="placeholder" placeholder={copy.investor.placeholder} class="cta-input"></textarea>
+          <textarea name="message" maxlength="1200" rows="3" data-t-placeholder="placeholder" placeholder={copy.investor.placeholder} class="cta-input"></textarea>
         </label>
 
         <label class="flex items-start gap-2.5 text-sm leading-snug tracking-[0.013em] text-legal md:text-xl md:leading-[1.04]">
@@ -215,14 +212,17 @@ const copy = {
 
     // --- Отправка формы ---
     const status = root.querySelector<HTMLElement>('#cta-status')!;
+    const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const endpoint = import.meta.env.PUBLIC_CTA_ENDPOINT;
     function show(text: string, ok: boolean) {
       status.textContent = text;
       status.classList.remove('hidden', 'text-accent', 'text-red-300');
       status.classList.add(ok ? 'text-accent' : 'text-red-300');
     }
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (submit.disabled) return;
       const data = new FormData(form);
       if (!String(data.get('phone')).trim()) {
         return show('Укажите телефон', false);
@@ -231,18 +231,32 @@ const copy = {
         return show('Нужно согласие на обработку персональных данных', false);
       }
 
-      // TODO(CTA): отправка заявки письмом — пока доступов нет, это заглушка.
-      //   Что сделать, когда будут доступы:
-      //   1) fetch POST на GitHub API → workflow_dispatch воркфлоу cta-email.yml
-      //      (адрес и inputs описаны в шапке .github/workflows/cta-email.yml;
-      //      токен НЕ хранить в клиентском коде — нужен прокси/serverless-эндпоинт);
-      //   2) передать поля: name, phone, client_email, message (+ audience);
-      //   3) целевая почта зависит от audience (investor / owner): завести словарь
-      //      «аудитория → адрес» на стороне отправки (secrets), а не в браузере;
-      //   4) показать успех/ошибку по ответу, очистить форму при успехе.
-      show('Заявка не отправлена. Выберите «Связаться сейчас», чтобы позвонить или написать нам', false);
+      const unavailable = 'Заявка не отправлена. Выберите «Связаться сейчас», чтобы позвонить или написать нам';
+      if (!endpoint) return show(unavailable, false);
+
+      submit.disabled = true;
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...Object.fromEntries(data), consent: true }),
+          signal: AbortSignal.timeout(15_000),
+        });
+        if (response.status === 202) {
+          const audience = hidden.value as Audience;
+          form.reset();
+          hidden.value = audience;
+          return show('Заявка принята. Мы свяжемся с вами.', true);
+        }
+        const result = await response.json().catch(() => null);
+        show(typeof result?.error === 'string' ? result.error : unavailable, false);
+      } catch {
+        show(unavailable, false);
+      } finally {
+        submit.disabled = false;
+      }
     });
-    form.querySelector<HTMLButtonElement>('button[type=submit]')!.disabled = false;
+    submit.disabled = false;
   }
 </script>
 

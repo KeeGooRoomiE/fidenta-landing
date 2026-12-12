@@ -1,0 +1,19 @@
+# Put this vhost behind a certificate for the selected hostname.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name SITE_HOSTNAME;
+
+    location = /api/cta {
+        access_log off;
+        client_max_body_size 12k;
+        proxy_pass http://127.0.0.1:18080;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Host $host;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:18081;
+        proxy_set_header Host $host;
+    }
+}
