@@ -58,6 +58,16 @@ class AlertTests(unittest.TestCase):
             remember(self.db, [Reading("ssl", "SSL сайта", level, level)])
         self.assertEqual(len(self.pending()), 3)
 
+    def test_ssl_reports_certbot_failure_separately_from_certificate(self):
+        tls = [Reading("ssl", "SSL сайта", "ok", "Сертификат действует.")]
+        with patch.object(checks, "certificate", return_value=tls), patch.object(
+            checks, "read_snapshot", return_value={"certbot_result": "exit-code"}
+        ):
+            readings = checks.ssl_check()
+        self.assertEqual([(entry.key, entry.level) for entry in readings], [
+            ("ssl", "ok"), ("certbot", "critical"),
+        ])
+
     def test_all_example_alerts_are_marked_as_tests(self):
         self.assertEqual(set(TEST_READINGS), {"site", "ssl", "telegram", "containers"})
         for reading in TEST_READINGS.values():

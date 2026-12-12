@@ -35,6 +35,14 @@ def snapshot(name, previous, now):
     }
 
 
+def certbot_result():
+    result = subprocess.run(
+        ["/usr/bin/systemctl", "show", "certbot.service", "--property=Result", "--value"],
+        capture_output=True, text=True, timeout=5, check=False,
+    )
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
 def main():
     names = os.getenv("FIDENTA_MONITORED_CONTAINERS", "fidenta-site-1 fidenta-cta-1").split()
     if not names or not all(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", name) for name in names):
@@ -46,7 +54,9 @@ def main():
     now = int(time.time())
     records = {name: snapshot(name, previous.get(name, {}), now) for name in names}
     temporary = DESTINATION.with_suffix(".tmp")
-    temporary.write_text(json.dumps({"timestamp": now, "containers": records}))
+    temporary.write_text(json.dumps({
+        "timestamp": now, "containers": records, "certbot_result": certbot_result(),
+    }))
     temporary.chmod(0o644)
     temporary.replace(DESTINATION)
 

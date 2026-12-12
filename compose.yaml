@@ -1,3 +1,12 @@
+x-monitor-state: &monitor-state
+  - monitor-data:/data
+  - type: bind
+    source: /var/lib/fidenta-monitor
+    target: /docker-state
+    read_only: true
+    bind:
+      create_host_path: false
+
 x-monitor: &monitor
   image: fidenta/monitor:${FIDENTA_RELEASE_TAG:-local}
   env_file: ${FIDENTA_CTA_ENV:-/etc/fidenta/cta.env}
@@ -60,6 +69,7 @@ services:
     pull_policy: never
     environment:
       MONITOR_PROBE: ssl
+    volumes: *monitor-state
 
   monitor-telegram:
     <<: *monitor
@@ -72,14 +82,7 @@ services:
     pull_policy: never
     environment:
       MONITOR_PROBE: containers
-    volumes:
-      - monitor-data:/data
-      - type: bind
-        source: /var/lib/fidenta-monitor
-        target: /docker-state
-        read_only: true
-        bind:
-          create_host_path: false
+    volumes: *monitor-state
 
 volumes:
   cta-data:

@@ -94,7 +94,7 @@ def site():
     return [Reading("site", title, "ok", f"{SITE_URL} · HTTP 200.")]
 
 
-def ssl_check():
+def certificate():
     host = urlsplit(SITE_URL).hostname
     title = "SSL сайта"
     try:
@@ -113,6 +113,27 @@ def ssl_check():
             level = f"expires_{threshold}"
             break
     return [Reading("ssl", title, level, f"{host} · срок действия истекает через {days} дн. ({date}).")]
+
+
+def read_snapshot():
+    snapshot = json.loads(DOCKER_SNAPSHOT.read_text())
+    if time.time() - snapshot["timestamp"] > 120:
+        raise ValueError("stale")
+    return snapshot
+
+
+def ssl_check():
+    readings = certificate()
+    try:
+        result = read_snapshot().get("certbot_result")
+    except (OSError, ValueError, TypeError, KeyError):
+        return readings
+    title = "Продление SSL через Certbot"
+    if result == "success":
+        readings.append(Reading("certbot", title, "ok", "Последний запуск Certbot завершился успешно."))
+    elif result:
+        readings.append(Reading("certbot", title, "critical", f"Ошибка последнего запуска: {result}."))
+    return readings
 
 
 def telegram_check():
@@ -135,10 +156,7 @@ def telegram_check():
 def containers():
     title = "Мониторинг контейнеров"
     try:
-        snapshot = json.loads(DOCKER_SNAPSHOT.read_text())
-        if time.time() - snapshot["timestamp"] > 120:
-            raise ValueError("stale")
-        records = snapshot["containers"]
+        records = read_snapshot()["containers"]
     except (OSError, ValueError, TypeError, KeyError):
         return [Reading("docker-snapshot", title, "critical", "VPS не обновляет данные Docker.", 3)]
 
