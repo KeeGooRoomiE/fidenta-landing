@@ -25,6 +25,9 @@ jobs:
       - name: Test CTA storage and delivery
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s cta-bot-tg
 
+      - name: Test monitoring
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s monitoring
+
       - name: Check that the release is still current
         id: release
         env:
@@ -56,7 +59,7 @@ jobs:
           printf '%s\n' "$VPS_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
           git archive --format=tar.gz "$GITHUB_SHA" -- \
             .dockerignore Dockerfile compose.yaml astro.config.mjs tsconfig.json package.json \
-            pnpm-lock.yaml src public cta-bot-tg |
+            pnpm-lock.yaml src public cta-bot-tg monitoring |
             ssh -T -p "$VPS_PORT" -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes \
               -o ConnectTimeout=10 -o StrictHostKeyChecking=yes \
               -o UserKnownHostsFile="$ssh_dir/known_hosts" "fidenta_deploy@$VPS_HOST"

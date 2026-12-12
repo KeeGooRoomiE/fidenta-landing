@@ -1,3 +1,18 @@
+x-monitor: &monitor
+  image: fidenta/monitor:${FIDENTA_RELEASE_TAG:-local}
+  env_file: ${FIDENTA_CTA_ENV:-/etc/fidenta/cta.env}
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  volumes:
+    - monitor-data:/data
+  healthcheck:
+    test: ["CMD", "python", "-c", "import os,time; path='/data/'+os.environ['MONITOR_PROBE']+'.heartbeat'; assert time.time()-os.path.getmtime(path) < 180"]
+    interval: 10s
+    timeout: 3s
+    retries: 5
+
 services:
   cta:
     image: fidenta/cta:${FIDENTA_RELEASE_TAG:-local}
@@ -34,5 +49,38 @@ services:
       timeout: 3s
       retries: 5
 
+  monitor-site:
+    <<: *monitor
+    build: ./monitoring
+    environment:
+      MONITOR_PROBE: site
+
+  monitor-ssl:
+    <<: *monitor
+    pull_policy: never
+    environment:
+      MONITOR_PROBE: ssl
+
+  monitor-telegram:
+    <<: *monitor
+    pull_policy: never
+    environment:
+      MONITOR_PROBE: telegram
+
+  monitor-containers:
+    <<: *monitor
+    pull_policy: never
+    environment:
+      MONITOR_PROBE: containers
+    volumes:
+      - monitor-data:/data
+      - type: bind
+        source: /var/lib/fidenta-monitor
+        target: /docker-state
+        read_only: true
+        bind:
+          create_host_path: false
+
 volumes:
   cta-data:
+  monitor-data:
