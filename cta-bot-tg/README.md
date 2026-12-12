@@ -23,6 +23,6 @@ sudo env FIDENTA_RELEASE_TAG="${release##*/}" docker compose --project-name fide
 
 ## GitHub Actions
 
-[Workflow](../.github/workflows/deploy-cta-vps.yml) разворачивает изменения из `main` и допускает ручной запуск с той же ветки. Он читает переменные `FIDENTA_VPS_HOST` и `FIDENTA_VPS_PORT`, секреты `FIDENTA_VPS_SSH_KEY` и `FIDENTA_VPS_KNOWN_HOSTS`. На сервере SSH-ключ пользователя `fidenta_deploy` ограничен запуском установленного скрипта [deploy.sh](deploy.sh).
+[Workflow](../.github/workflows/deploy.yml) разворачивает каждый новый коммит из `main` и допускает ручной запуск с той же ветки. Он читает переменные `FIDENTA_VPS_HOST` и `FIDENTA_VPS_PORT`, секреты `FIDENTA_VPS_SSH_KEY` и `FIDENTA_VPS_KNOWN_HOSTS`. На сервере SSH-ключ пользователя `fidenta_deploy` ограничен запуском установленного скрипта [deploy.sh](deploy.sh).
 
 Первый запуск и обновления используют один проект Compose `fidenta`. Скрипт собирает образы, проверяет состояние контейнеров и возвращает предыдущий релиз, если новые контейнеры не прошли проверку. Конфигурация и база хранятся отдельно от релизов. После изменения самого `deploy.sh` обновите его установленную копию `/usr/local/sbin/fidenta-deploy`.
