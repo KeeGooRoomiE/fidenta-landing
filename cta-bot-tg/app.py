@@ -8,6 +8,7 @@ import sqlite3
 import threading
 import time
 from contextlib import contextmanager
+from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -108,17 +109,25 @@ def save_request(ip, fields):
 
 
 def notify_telegram(row):
+    name = escape(row["name"] or "Имя не указано", quote=False)
+    phone = escape(row["phone"], quote=False)
+    email = escape(row["client_email"] or "Почта не указана", quote=False)
+    summary = escape(row["message"] or "Комментарий не указан", quote=False)
     text = (
-        "!Новая заявка!\n\n"
-        f"{AUDIENCES[row['audience']]} - {row['name'] or 'Имя не указано'} "
-        "оставил заявку на обратную связь с ним!\n\n"
-        f"Номер телефона: {row['phone']}\n\n"
-        f"Почта: {row['client_email'] or 'Не указана'}\n\n"
-        f"Коротко о задаче: {row['message'] or 'Не указано'}"
+        f"<b>Новая заявка · {AUDIENCES[row['audience']]}</b>\n\n"
+        f"<b>{name}</b>\n"
+        f"{phone} · {email}\n\n"
+        f"<i>{summary}</i>"
     )
+    payload = {
+        "chat_id": CHAT_ID,
+        "text": text,
+        "parse_mode": "HTML",
+        "link_preview_options": {"is_disabled": True},
+    }
     request = Request(
         f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
-        data=json.dumps({"chat_id": CHAT_ID, "text": text}).encode(),
+        data=json.dumps(payload).encode(),
         headers={"Content-Type": "application/json"},
     )
     with urlopen(request, timeout=10) as response:

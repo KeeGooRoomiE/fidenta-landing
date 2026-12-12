@@ -235,12 +235,14 @@ const copy = {
       if (!endpoint) return show(unavailable, false);
 
       submit.disabled = true;
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 15_000);
       try {
         const response = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...Object.fromEntries(data), consent: true }),
-          signal: AbortSignal.timeout(15_000),
+          signal: controller.signal,
         });
         if (response.status === 202) {
           const audience = hidden.value as Audience;
@@ -251,8 +253,9 @@ const copy = {
         const result = await response.json().catch(() => null);
         show(typeof result?.error === 'string' ? result.error : unavailable, false);
       } catch {
-        show(unavailable, false);
+        show('Не удалось подтвердить отправку. Позвоните или напишите нам через «Связаться сейчас».', false);
       } finally {
+        window.clearTimeout(timeout);
         submit.disabled = false;
       }
     });
