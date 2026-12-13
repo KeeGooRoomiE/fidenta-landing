@@ -1,0 +1,16 @@
+[Unit]
+Description=Write local container health for Fidenta monitoring
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/fidenta/current/monitoring/collect_docker.py
+EnvironmentFile=-/etc/fidenta/monitor-containers.env
+StateDirectory=fidenta-monitor
+UMask=0022
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+RestrictAddressFamilies=AF_UNIX
+TimeoutStartSec=45
