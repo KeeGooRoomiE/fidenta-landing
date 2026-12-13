@@ -13,14 +13,15 @@ WINDOW = 300
 def snapshot(name, previous, now):
     result = subprocess.run(
         ["/usr/bin/docker", "inspect", "--type", "container", "--format",
-         "{{.Id}} {{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} {{.RestartCount}}",
+         "{{.Id}} {{.RestartCount}} {{json .State}}",
          name],
         capture_output=True, text=True, timeout=5, check=False,
     )
     if result.returncode:
         status = "missing" if "No such" in result.stderr else "inspect-error"
         return {"status": status, "health": "unknown", "recent_restarts": 0}
-    container_id, status, health, current_count = result.stdout.split()
+    container_id, current_count, state = result.stdout.split(maxsplit=2)
+    state = json.loads(state)
     current_count = int(current_count)
     history = [(ts, count) for ts, count in previous.get("restart_history", []) if now - ts <= WINDOW]
     if previous.get("id") == container_id:
@@ -30,7 +31,8 @@ def snapshot(name, previous, now):
     else:
         history = []
     return {
-        "id": container_id, "status": status, "health": health, "restart_count": current_count,
+        "id": container_id, "status": state["Status"],
+        "health": state.get("Health", {}).get("Status", "none"), "restart_count": current_count,
         "restart_history": history, "recent_restarts": sum(count for _, count in history),
     }
 

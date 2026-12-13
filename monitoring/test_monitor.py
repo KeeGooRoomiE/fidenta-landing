@@ -89,9 +89,12 @@ class ContainerTests(unittest.TestCase):
             "restart_history": [(600, 4), (900, 2)],
         }
         with patch.object(collect_docker.subprocess, "run") as docker:
-            docker.return_value = CompletedProcess([], 0, "container1 running healthy 9", "")
+            docker.return_value = CompletedProcess(
+                [], 0, 'container1 9 {"Status":"running","Health":{"Status":"healthy"}}', ""
+            )
             data = collect_docker.snapshot("site", previous, 1000)
             self.assertEqual(data["recent_restarts"], 3)
-            docker.return_value = CompletedProcess([], 0, "container2 running healthy 0", "")
+            docker.return_value = CompletedProcess([], 0, 'container2 0 {"Status":"running"}', "")
             data = collect_docker.snapshot("site", previous, 1000)
             self.assertEqual(data["recent_restarts"], 0)
+            self.assertEqual(data["health"], "none")
