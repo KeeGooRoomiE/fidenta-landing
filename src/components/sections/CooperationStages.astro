@@ -108,9 +108,8 @@ const base = import.meta.env.BASE_URL;
     function finishDrag() {
       drag = undefined;
       if (!track.hasAttribute('data-dragging')) return;
-      update();
       track.removeAttribute('data-dragging');
-      move(current);
+      update();
     }
     track.addEventListener('pointerup', finishDrag);
     track.addEventListener('pointercancel', finishDrag);

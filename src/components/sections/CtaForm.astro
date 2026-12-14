@@ -114,7 +114,8 @@ const copy = {
           </label>
           <label class="flex flex-col gap-2 text-base tracking-[0.013em] text-fg md:text-xl">
             Телефон *
-            <input name="phone" maxlength="40" type="tel" required autocomplete="tel" placeholder="+7 (___) ___-__-__" class="cta-input" />
+            <input name="phone" maxlength="40" type="tel" inputmode="tel" required autocomplete="tel" placeholder="Номер телефона" class="cta-input" aria-describedby="phone-hint" />
+            <span id="phone-hint" class="phone-hint" aria-live="polite"></span>
           </label>
         </div>
 
@@ -180,6 +181,9 @@ const copy = {
 </style>
 
 <script>
+  import intlTelInput from 'intl-tel-input';
+  import ru from 'intl-tel-input/locale/ru';
+  import 'intl-tel-input/styles';
   type Audience = 'investor' | 'owner';
   const root = document.querySelector<HTMLElement>('[data-cta]');
 
@@ -220,10 +224,72 @@ const copy = {
       status.classList.add(ok ? 'text-accent' : 'text-red-300');
     }
 
+    const phone = form.elements.namedItem('phone') as HTMLInputElement;
+    const email = form.elements.namedItem('client_email') as HTMLInputElement;
+
+    const phoneHint = form.querySelector<HTMLElement>('#phone-hint')!;
+    const phoneInput = intlTelInput(phone, {
+      initialCountry: 'ru',
+      excludeCountries: ['ua'],
+      countryOrder: ['ru', 'by', 'kz', 'kg', 'cn'],
+      countryNameLocale: 'ru',
+      uiTranslations: ru,
+      showFlags: false,
+      separateDialCode: true,
+      allowedNumberTypes: null,
+      loadUtils: () => import('intl-tel-input/utils'),
+    });
+    let phoneTouched = false;
+
+    function validatePhone(showHint = phoneTouched) {
+      const value = phone.value.trim();
+      let message = '';
+      if (value && /[^+\d\s().-]/u.test(value)) {
+        message = 'Используйте цифры, пробелы и знак «+» для кода страны.';
+      } else if (value && phoneInput.isValidNumber() === false) {
+        const error = phoneInput.getValidationError();
+        if (error === 'TOO_SHORT') message = 'Номер слишком короткий — проверьте количество цифр.';
+        else if (error === 'TOO_LONG') message = 'Слишком много цифр — проверьте номер.';
+        else if (error === 'INVALID_COUNTRY_CODE') message = 'Проверьте код страны.';
+        else message = 'Проверьте номер и код страны.';
+      }
+      phone.setCustomValidity(message);
+      phone.setAttribute('aria-invalid', String(Boolean(message) && showHint));
+      phoneHint.textContent = showHint ? message : '';
+    }
+
+    phone.addEventListener('input', () => validatePhone(phoneTouched || phoneInput.getValidationError() === 'TOO_LONG'));
+    phone.addEventListener('blur', () => {
+      phoneTouched = true;
+      validatePhone();
+    });
+    phone.addEventListener('countrychange', () => validatePhone());
+    phoneInput.promise.then(() => validatePhone()).catch(() => {
+      phoneHint.textContent = 'Проверка номера временно недоступна. Введите номер с кодом страны.';
+    });
+    function validateEmail() {
+      const value = email.value.trim();
+      email.setCustomValidity(!value || /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(value)
+        ? '' : 'Укажите полный адрес электронной почты, например name@example.ru.');
+    }
+    email.addEventListener('input', validateEmail);
+
+    email.addEventListener('blur', validateEmail);
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (submit.disabled) return;
+      try {
+        await phoneInput.promise;
+      } catch {
+        show('Не удалось проверить номер. Попробуйте позже или свяжитесь с нами по телефону.', false);
+        return;
+      }
+      phoneTouched = true;
+      validatePhone(true);
+      validateEmail();
+      if (!form.reportValidity()) return;
       const data = new FormData(form);
+      data.set('phone', phoneInput.getNumber() || phone.value);
       if (!String(data.get('phone')).trim()) {
         return show('Укажите телефон', false);
       }
@@ -270,6 +336,23 @@ const copy = {
   .contact-form-section {
     background: #071f18;
   }
+  .iti, .iti--detached-country-selector {
+    --iti-border-color: #576652;
+    --iti-country-selector-bg: #0b211a;
+    --iti-hover-color: #234238;
+    --iti-icon-color: #c9b58d;
+    color: #efe6d4;
+  }
+  .iti { width: 100%; }
+  .iti__country-selector { border: 1px solid #576652; border-radius: 9px; overflow: hidden; }
+  .iti__search-input { background: #102b21; color: #efe6d4; }
+  .iti__search-input::placeholder { color: #b5b6a2; }
+  .iti__country-container { color: #ddc8a3; }
+  .iti__country-list { color: #efe6d4; }
+  .iti__selected-dial-code { font-size: 16px; }
+  .phone-hint { color: #e4b6a0; font-size: 13px; line-height: 1.35; }
+  .phone-hint:empty { display: none; }
+
   .cta-input {
     height: 52px;
     width: 100%;

@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "astro": "^5.0.0",
+    "intl-tel-input": "^29.5.13",
     "leaflet": "1.9.4",
     "three": "0.180.0"
   },
