@@ -1,0 +1,25 @@
+---
+import { looks, roles, free, paid, surfaces } from '../data/design-lab.js';
+---
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Мастерская оформления · Фидента</title></head>
+<body>
+<header><strong>Фидента / Оформление</strong><select id="look" aria-label="Комплект"><option value="">Исходный сайт</option>{looks.map(([name],i)=><option value={i}>{i+1}. {name}</option>)}</select><button id="next">Следующий вариант</button><button id="toggle" aria-expanded="true">Скрыть настройки</button></header>
+<main><aside><form>
+{Object.entries(roles).map(([key,[title]])=><details><summary>{title}</summary><fieldset data-role={key}>
+<label>Вариант<select name="preset"><option value="">Как на сайте</option>{looks.map(([name],i)=><option value={i}>{i+1}. {name}</option>)}</select></label>
+<label>Семейство<select name="font"><option value="">Как на сайте</option>{[['Бесплатные',free],['Платные',paid]].map(([label,list])=><optgroup label={String(label)}>{Array.from(list).map(font=><option>{font}</option>)}</optgroup>)}</select></label>
+<label>Свой файл шрифта<input type="file" name="file" accept=".woff2,.woff,.ttf,.otf"/></label>
+{[['size','Размер, px',8,160,.5],['weight','Насыщенность',100,900,100],['spacing','Интервал букв, em',-.15,.5,.005],['line','Интерлиньяж',.7,3,.05]].map(([name,label,min,max,step])=><label>{label}<input type="number" name={String(name)} min={min} max={max} step={step} placeholder="Как на сайте"/></label>)}
+<label>Окраска<select name="paint"><option value="">Как на сайте</option><option value="solid">Цвет</option><option value="gradient">Градиент</option></select></label>
+<label>Цвет / начало<input type="color" name="start" value="#bac1cb"/></label><label>Блик<input type="color" name="mid" value="#ffffff"/></label><label>Конец<input type="color" name="end" value="#929da9"/></label>
+<label>Положение блика, %<input name="stop" type="number" min="0" max="100" value="50"/></label><label>Угол, °<input name="angle" type="number" min="0" max="360" value="120"/></label>
+</fieldset></details>)}
+<details><summary>Поверхности и CTA</summary>{Object.entries(surfaces).map(([key,[title]])=><fieldset data-surface={key}><legend>{title}</legend><label>Вариант<select name="preset"><option value="">Как на сайте</option>{looks.map(([name],i)=><option value={i}>{i+1}. {name}</option>)}</select></label><label>Свой цвет<input name="color" type="color"/></label></fieldset>)}</details>
+</form><button id="copy">Скопировать для чата</button><button id="reset">Исходный сайт</button><p id="status" role="status"></p><textarea hidden aria-label="Описание варианта для чата"></textarea></aside>
+<iframe title="Лендинг Фиденты" src={import.meta.env.BASE_URL}></iframe></main>
+<script>import '../scripts/design-lab.js';</script></body></html>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;font:15px system-ui;color:#e8edf3;background:#192028;color-scheme:dark}header,aside{padding:12px}header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #48515b}strong{margin-right:auto}main{display:flex;flex:1;min-height:0}aside{width:min(320px,44vw);overflow:auto}iframe{flex:1;min-width:0;border:0;background:#10221b}summary{cursor:pointer;padding:12px 0;border-bottom:1px solid #48515b}fieldset{border:0;padding:8px 0;margin:0}label{display:grid;grid-template-columns:1fr 1fr;gap:5px;align-items:center;margin:6px 0}select,input,button,textarea{color:inherit;background:#293440;border:1px solid #526070;border-radius:5px;padding:6px;min-width:0}button{cursor:pointer}aside button{margin-top:12px}input[type=color]{width:100%}textarea{width:100%}@media(max-width:680px){main{flex-direction:column}aside{width:100%;max-height:35dvh}header{gap:4px}strong{width:100%}}
+</style>
+

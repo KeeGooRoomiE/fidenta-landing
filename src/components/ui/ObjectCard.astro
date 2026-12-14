@@ -78,7 +78,7 @@ const ctaClass = 'flex min-h-11 w-full items-center border-t pt-3 text-left text
         </div>
       </div>}
       {projectHref ? (
-        <a href={projectHref} class:list={[ctaClass, 'border-cream/20']}><span class="text-gold-plate">Обсудить проект <span aria-hidden="true">→</span></span></a>
+        <slot name="project-actions"><a href={projectHref} class:list={[ctaClass, 'border-cream/20']}><span class="text-gold-plate">Обсудить проект <span aria-hidden="true">→</span></span></a></slot>
       ) : (
         <button type="button" class:list={[ctaClass, 'border-cream/20']} data-object-open aria-controls={id} aria-expanded="false"><span class="object-detail-label">Подробнее об объекте <span aria-hidden="true">→</span></span></button>
       )}

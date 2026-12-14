@@ -1,0 +1,128 @@
+---
+const base = import.meta.env.BASE_URL;
+const actions = [
+  { audience: 'owner', text: 'Передать объект в управление' },
+  { audience: 'investor', text: 'Обсудить инвестиции' },
+];
+---
+<div class="film-entry" data-film-entry>
+  <button type="button" class="play flex min-h-11 w-full items-center border-t pt-3 text-left text-xl leading-tight hover:underline" hidden aria-haspopup="dialog"><span>Каким может стать ваш объект? <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" style="display:inline-block;vertical-align:baseline"><path d="M4 2.5 13 8l-9 5.5Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg></span></button>
+  <div class="film-actions" data-card-actions>
+    {actions.map(a => <a href="#cta" data-cta-audience={a.audience}>{a.text}</a>)}
+  </div>
+  <dialog aria-label="История объекта Фиденты" data-finish={base + 'media/courtyard-finish.webp'}>
+    <div class="screen">
+      <video muted playsinline preload="none" poster={base + 'media/courtyard-start.webp'} data-src={base + 'media/courtyard-cut.mp4'} aria-label="Преображение коммерческого двора"></video>
+      <div class="identity" aria-hidden="true">
+        <img src={base + 'images/header/bridge-asset-3.svg'} width="110" height="49" alt="" />
+        <span>ФИДЕНТА</span>
+      </div>
+      <button class="dismiss" type="button" aria-label="Закрыть историю">×</button>
+      <div class="ending" hidden>
+        <p>Здесь может начаться ваш проект</p>
+        <div class="film-actions">
+          {actions.map(a => <a href="#cta" data-cta-audience={a.audience}>{a.text}</a>)}
+        </div>
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<style>
+  .play { border-color: rgb(191 178 151 / 42%); color: #cebea0; cursor: pointer; }
+  .film-actions a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-action-ink); cursor: pointer; }
+
+  .film-actions { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .film-actions a:hover, .play:hover { text-decoration: underline; text-underline-offset: 4px; }
+  [hidden] { display: none; }
+  dialog { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent; color: var(--color-fg); }
+  dialog::backdrop { background: rgb(7 24 20 / 85%); }
+  .screen { position: absolute; inset: 0; overflow: hidden; background: #071814; }
+  video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+  .identity, .ending { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .identity { gap: 10px; background: rgb(7 24 20 / 72%); color: #decdb0; font: 32px var(--font-accent); letter-spacing: .14em; }
+  .dismiss { position: absolute; z-index: 1; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); width: 44px; height: 44px; border: 1px solid #9e9277; border-radius: 9px; background: #071814; color: #edeae0; font: 28px/1 var(--font-body); cursor: pointer; }
+  .ending { justify-content: end; padding: 24px 20px max(8vh,env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(transparent 25%,rgb(7 24 20 / 96%)); }
+  .ending p { font: clamp(29px,4vw,54px)/1.1 var(--font-accent); margin-bottom: 12px; }
+  .ending .film-actions { justify-content: center; }
+  .ending a { font: 20px var(--font-accent); }
+  .ending[hidden], .identity[hidden] { display: none; }
+</style>
+
+<script>
+  const entry = document.querySelector<HTMLElement>('[data-film-entry]');
+  if (entry) {
+    const card = entry.closest<HTMLElement>('.project-card')!;
+    const poster = card.querySelector<HTMLImageElement>('.project-photo')!;
+    const play = entry.querySelector<HTMLButtonElement>('.play')!;
+    const links = entry.querySelector<HTMLElement>('[data-card-actions]')!;
+    const dialog = entry.querySelector<HTMLDialogElement>('dialog')!;
+    const screen = dialog.querySelector<HTMLElement>('.screen')!;
+    const video = dialog.querySelector('video')!;
+    const identity = dialog.querySelector<HTMLElement>('.identity')!;
+    const ending = dialog.querySelector<HTMLElement>('.ending')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let timer = 0;
+    let run = 0;
+    let completed = false;
+    const startPoster = poster.src;
+    play.hidden = false;
+    links.hidden = true;
+    function finish() {
+      if (!dialog.open) return;
+      clearTimeout(timer);
+      completed = true;
+      identity.hidden = true;
+      ending.hidden = false;
+      poster.src = dialog.dataset.finish!;
+      links.hidden = false;
+      play.textContent = 'Посмотреть ещё раз';
+      const current = run;
+      timer = window.setTimeout(async () => {
+        if (run !== current || !dialog.open) return;
+        const rect = poster.getBoundingClientRect();
+        const collapse = screen.animate([
+          { top: '0', left: '0', width: '100%', height: '100%', borderRadius: '0' },
+          { top: rect.top+'px', left: rect.left+'px', width: rect.width+'px', height: rect.height+'px', borderRadius: '9px' }
+        ], { duration: reduced.matches ? 0 : 500, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+        try { await collapse.finished; } catch { return; }
+        if (run === current) close();
+      }, 2400);
+    }
+    function close() {
+      run++;
+      clearTimeout(timer);
+      video.pause();
+      screen.getAnimations().forEach(a => a.cancel());
+      if (dialog.open) dialog.close();
+    }
+    play.addEventListener('click', () => {
+      const current = ++run;
+      const rect = poster.getBoundingClientRect();
+      ending.hidden = true;
+      identity.hidden = false;
+      dialog.showModal();
+      video.poster = startPoster;
+      video.src = video.dataset.src!;
+      const duration = reduced.matches ? 0 : 550;
+      screen.animate([{ top: rect.top+'px', left: rect.left+'px', width: rect.width+'px', height: rect.height+'px', borderRadius: '9px' },{ top:'0',left:'0',width:'100%',height:'100%',borderRadius:'0' }], { duration, easing:'cubic-bezier(.22,.7,.25,1)' });
+      identity.animate([{opacity:0},{opacity:1}],{duration});
+      timer = window.setTimeout(async () => {
+        if (run !== current || !dialog.open) return;
+        try {
+          await video.play();
+          if (run !== current || !dialog.open) return;
+          const fade = identity.animate([{opacity:1},{opacity:0}],{duration:reduced.matches?0:400});
+          await fade.finished;
+          if (run === current) identity.hidden = true;
+        } catch { if (run === current && dialog.open) finish(); }
+      }, reduced.matches ? 0 : 2400);
+    });
+    video.addEventListener('ended', finish);
+    video.addEventListener('error', finish);
+    dialog.querySelector('.dismiss')!.addEventListener('click',close);
+    dialog.addEventListener('cancel',e=>{ e.preventDefault(); close(); });
+    ending.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));
+    dialog.addEventListener('close',()=>{ if (completed) links.hidden = false; });
+  }
+</script>

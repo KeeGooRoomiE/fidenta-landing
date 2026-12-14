@@ -2,6 +2,7 @@
 import SectionHeading from '../ui/SectionHeading.astro';
 import Section from '../ui/Section.astro';
 import ObjectCard from '../ui/ObjectCard.astro';
+import ProjectFilm from '../ui/ProjectFilm.astro';
 
 const base = import.meta.env.BASE_URL;
 const photo = (name: string) => `${base}images/objects/${name}.jpg`;
@@ -166,10 +167,11 @@ const additionalObjects = [desktopOnlyObjects[0], ...objects.slice(featuredObjec
         id="portfolio-project"
         class="project-card"
         title="Здесь может начаться ваш проект"
-        photos={[`${base}images/project-factory.jpg`]}
+        photos={[`${base}media/courtyard-start.webp`]}
         lead="Хотите вложиться в коммерческую недвижимость или предложить свой объект? Обсудим вашу задачу"
         projectHref="#cta"
       >
+        <ProjectFilm slot="project-actions" />
         <Fragment slot="title">
           <span class="block">Здесь может начаться</span>
           <span class="text-gold-plate">ваш проект</span>
