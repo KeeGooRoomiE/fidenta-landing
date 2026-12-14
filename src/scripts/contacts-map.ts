@@ -23,11 +23,11 @@ export function initContactsMap(root: HTMLElement) {
 
   // ---- Метки ----
   const icon = L.divIcon({
-    className: 'fidenta-pin',
+    className: 'fidenta-pin plat-outline',
     html: `<img src="${base}images/header/bridge-asset-3.svg" alt="" width="663" height="296" />`,
-    iconSize: [34, 34],
-    iconAnchor: [17, 17],
-    popupAnchor: [0, -19],
+    iconSize: [38, 38],
+    iconAnchor: [19, 19],
+    popupAnchor: [0, -21],
   });
 
   let selected = points[0];
